@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Operating System</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="screen">
+      <main>
+        <div id="icons">
+          <div class="image-div">
+            <img id="1" src="monitor.png" />
+            <p>This PC</p>
+          </div>
+          <div class="image-div">
+            <img id="2" src="icons8-recycle-bin-48.png" alt="" />
+            <p>Recycle Bin</p>
+          </div>
+          <div class="image-div">
+            <img id="3" src="icons8-brave-web-browser-48.png" alt="" />
+            <p>Brave</p>
+          </div>
+
+          <div class="image-div">
+            <img id="4" src="open-folder.png" alt="" />
+            <p>Folder</p>
+          </div>
+          <div class="image-div">
+            <img id="5" src="word.png" alt="" />
+            <p>File</p>
+          </div>
+          <div class="image-div">
+            <img id="6" src="icons8-visual-studio-code-48.png" alt="" />
+            <p>Visual Studio Code</p>
+          </div>
+        </div>
+
+        <section>
+          <div id="widget">
+            <div id="top">
+              <img id="music" src="music widget.png" alt="" />
+            </div>
+
+            <div id="middle">
+              <img src="wi-fi-icon.png" alt="" />
+              <img src="bluetooth.png" alt="" />
+              <img src="hotspot.png" alt="" />
+            </div>
+
+            <div id="bottom">
+              <div class="slider-group">
+                <img src="sun.png" alt="" />
+                <input
+                  type="range"
+                  min="30"
+                  max="100"
+                  value="30"
+                  name="brightness"
+                  id="brightness"
+                />
+              </div>
+              <div class="slider-group">
+                <img src="volume-up.png" alt="" />
+                <input type="range" name="volume" id="volume" />
+              </div>
+            </div>
+          </div>
+
+          <div id="menu">
+            <div id="menu-icons">
+              <div class="image-div-menu">
+                <img id="thispc" class="image-div-menu" src="monitor.png" />
+              </div>
+              <div class="image-div-menu">
+                <img id="recycle" class="image-div-menu" src="icons8-recycle-bin-48.png" alt="" />
+              </div>
+              <div class="image-div-menu">
+                <img id="brave" class="image-div-menu" src="icons8-brave-web-browser-48.png" alt="" />
+              </div>
+
+              <div class="image-div-menu">
+                <img id="folder" class="image-div-menu" src="open-folder.png" alt="" />
+              </div>
+              <div class="image-div-menu">
+                <img id="file" class="image-div-menu" src="word.png" alt="" />
+              </div>
+              <div class="image-div-menu">
+                <img id="vscode" class="image-div-menu" src="icons8-visual-studio-code-48.png" alt="" />
+              </div>
+            </div>
+
+            <div id="up"><img src="upload.png" alt="" /></div>
+            <div id="date"></div>
+            <div id="Time">
+              <span id="hrs">00</span>
+              <span>:</span>
+              <span id="min">00</span>
+              <span>:</span>
+              <span id="sec">00</span>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div class="ClickMenu" id="RightMenu">
+        <p id="view">View</p>
+        <p id="Sortby">Sort by</p>
+        <p id="Refresh">Refresh</p>
+        <p id="Createfolder">Create folder</p>
+        <p id="CreateFile">Create File</p>
+        <p id="ChangeWallpaper">Change Wallpaper</p>
+        <p id="Delete">Delete</p>
+
+      </div>
+      <div class="win" id="window-container">
+        <div id="window">
+          <span>This PC</span>
+          <div id="mmc-image">
+            <img id="mini" src="window-minimize.png" />
+            <img id="max" src="maximize.png" />
+            <img id="close" src="close.png" />
+          </div>
+        </div>
+        <div>Main content</div>
+        <div class="handle" data-dir="n"></div>
+        <div class="handle" data-dir="ne"></div>
+        <div class="handle" data-dir="e"></div>
+        <div class="handle" data-dir="se"></div>
+        <div class="handle" data-dir="s"></div>
+        <div class="handle" data-dir="sw"></div>
+        <div class="handle" data-dir="w"></div>
+        <div class="handle" data-dir="nw"></div>
+      </div>
+      <div id="brightnessOverlay"></div>
+    </div>
+
+    <script src="os.js" ></script>
+  </body>
+</html>

@@ -1,0 +1,421 @@
+const upBtn = document.getElementById("up");
+const widget = document.getElementById("widget");
+const toggles = document.querySelectorAll("#middle img");
+const brightnessSlider = document.getElementById("brightness");
+const brightnessOverlay = document.getElementById("brightnessOverlay");
+const thispc = document.getElementById("thispc");
+const recycle = document.getElementById("recycle");
+const brave = document.getElementById("brave");
+const file = document.getElementById("file");
+const folder = document.getElementById("folder");
+const vscode = document.getElementById("vscode");
+const hrs = document.getElementById("hrs");
+const min = document.getElementById("min");
+const sec = document.getElementById("sec");
+const max = document.getElementById("max");
+const windowContainer = document.getElementById("window-container");
+const ClickMenu = document.getElementsByClassName("ClickMenu");
+const body = document.querySelector("body");
+
+
+let wallpapers = function(){
+  
+ const imagePaths = [
+            'window 11 light.jpg',
+            'sarah-dorweiler-x2Tmfd1-SgA-unsplash.jpg',
+            'sean-oulashin-KMn4VEeEPR8-unsplash.jpg',
+            'ian-dooley-DuBNA1QMpPA-unsplash.jpg',
+            'urban-vintage-78A265wPiO4-unsplash.jpg'
+        ];
+
+        let currentImageIndex;
+        const savedIndex = localStorage.getItem('backgroundIndex');
+
+        if (savedIndex !== null && !isNaN(parseInt(savedIndex))) {
+            currentImageIndex = parseInt(savedIndex);
+        } else {
+            currentImageIndex = 0;
+        }
+        
+        // Immediately set the background image before the DOM fully loads
+        document.body.style.backgroundImage = `url("${imagePaths[currentImageIndex]}")`;
+        document.body.style.opacity = 1; // Make body visible
+         // Rest of your script for changing the image on click
+        document.getElementById("ChangeWallpaper").addEventListener('click', function() {
+            currentImageIndex++;
+            if (currentImageIndex >= imagePaths.length) {
+                currentImageIndex = 0;
+            }
+            const newImageUrl = imagePaths[currentImageIndex];
+            document.body.style.backgroundImage = `url("${newImageUrl}")`;
+            localStorage.setItem('backgroundIndex', currentImageIndex);
+        });
+}
+wallpapers();
+
+//  create folder
+// Simple persistent folders
+const iconsContainer = document.getElementById('icons');
+const createFolderBtn = document.getElementById('Createfolder');
+
+// Load saved folder names
+let folderNames = JSON.parse(localStorage.getItem('folderNames') || '[]');
+
+function save() {
+  localStorage.setItem('folderNames', JSON.stringify(folderNames));
+}
+
+function makeFolder(name = 'New Folder', focus = false) {
+  const div = document.createElement('div');
+  div.className = 'image-div';
+
+  const img = document.createElement('img');
+  img.src = 'open-folder.png';
+  img.alt = 'Folder';
+
+  const label = document.createElement('p');
+  label.className = 'folder-name';
+  label.contentEditable = 'true';
+  label.spellcheck = false;
+  label.textContent = name;
+
+  // Save rename on blur (and Enter to finish)
+  label.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); label.blur(); }
+  });
+  label.addEventListener('blur', () => {
+    const names = [...iconsContainer.querySelectorAll('.folder-name')].map(p => p.textContent.trim() || 'New Folder');
+    folderNames = names;
+    save();
+  });
+
+  div.append(img, label);
+  iconsContainer.appendChild(div);
+
+  if (focus) {
+    setTimeout(() => {
+      label.focus();
+      const sel = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }, 0);
+  }
+}
+
+// Rebuild on refresh
+folderNames.forEach(n => makeFolder(n));
+
+// Create new folder
+createFolderBtn.addEventListener('click', () => {
+  folderNames.push('New Folder');
+  save();
+  makeFolder('New Folder', true);
+});
+
+
+// for ThisPC window open
+document.getElementById("1").addEventListener("dblclick", () => {
+  windowContainer.style.display = "block";
+  thispc.style.display = "block";
+});
+// /for close the window
+document.getElementById("close").addEventListener("click", () => {
+  windowContainer.style.display = "none";
+  thispc.style.display = "none";
+});
+
+// for minimize the window
+document.getElementById("mini").addEventListener("click", () => {
+  windowContainer.style.display = "none";
+  thispc.style.borderBottom = "3px solid gray";
+});
+// for reopen the window after the minimize
+thispc.addEventListener("click", () => {
+  windowContainer.style.display = "block";
+});
+// maximize the window
+
+let isMaximized = false;
+let prevState = {}; // position & size store karega
+
+max.addEventListener("click", () => {
+  if (!isMaximized) {
+    // Save current state
+    ensurePixelPosition();
+     prevState = {
+      top: windowContainer.style.top,
+      left: windowContainer.style.left,
+      width: windowContainer.style.width,
+      height: windowContainer.style.height,
+    };
+
+    windowContainer.style.top = "0";
+    windowContainer.style.left = "0";
+    windowContainer.style.width = "100%";
+    windowContainer.style.height = "calc(100% - 33px)"; 
+    windowContainer.style.transform = "none";
+    isMaximized = true;
+    isMaximized = true;
+  } else {
+    // Restore original state
+    windowContainer.style.top = prevState.top;
+    windowContainer.style.left = prevState.left;
+    windowContainer.style.width = prevState.width;
+    windowContainer.style.height = prevState.height;
+    windowContainer.style.transform = "none"; 
+    isMaximized = false;
+  }
+});
+
+// resize the window
+const screenEl = document.getElementById('screen');
+const MIN_W = 180;
+const MIN_H = 120;
+
+// Create handles once
+(function addResizeHandles() {
+  if (windowContainer.querySelector('.resize-handle')) return;
+  const dirs = ['n','e','s','w','ne','nw','se','sw'];
+  dirs.forEach(d => {
+    const h = document.createElement('div');
+    h.className = `resize-handle ${d}`;
+    h.dataset.dir = d;
+    windowContainer.appendChild(h);
+  });
+})();
+
+// Convert current centered (% + transform) position into pixel-based values
+function ensurePixelPosition() {
+  const rect = windowContainer.getBoundingClientRect();
+  const parentRect = screenEl.getBoundingClientRect();
+  windowContainer.style.transform = 'none';
+  windowContainer.style.left = (rect.left - parentRect.left) + 'px';
+  windowContainer.style.top = (rect.top - parentRect.top) + 'px';
+  windowContainer.style.width = rect.width + 'px';
+  windowContainer.style.height = rect.height + 'px';
+}
+
+let activeResize = null;
+
+windowContainer.addEventListener('pointerdown', (e) => {
+  const handle = e.target.closest('.resize-handle');
+  if (!handle) return;
+
+  e.preventDefault();
+
+  // Anchor the window with px so resizing behaves like a normal window
+  ensurePixelPosition();
+
+  const rect = windowContainer.getBoundingClientRect();
+  const parentRect = screenEl.getBoundingClientRect();
+
+  activeResize = {
+    dir: handle.dataset.dir,
+    pointerId: e.pointerId,
+    startX: e.clientX,
+    startY: e.clientY,
+    left: rect.left - parentRect.left,
+    top: rect.top - parentRect.top,
+    width: rect.width,
+    height: rect.height,
+    parentW: parentRect.width,
+    parentH: parentRect.height
+  };
+
+  handle.setPointerCapture?.(e.pointerId);
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!activeResize || e.pointerId !== activeResize.pointerId) return;
+
+  const dx = e.clientX - activeResize.startX;
+  const dy = e.clientY - activeResize.startY;
+
+  let left = activeResize.left;
+  let top = activeResize.top;
+  let right = activeResize.left + activeResize.width;
+  let bottom = activeResize.top + activeResize.height;
+  const d = activeResize.dir;
+
+  // East edge
+  if (d.includes('e')) {
+    right = Math.min(activeResize.left + activeResize.width + dx, activeResize.parentW);
+    right = Math.max(right, left + MIN_W);
+  }
+  // South edge
+  if (d.includes('s')) {
+    bottom = Math.min(activeResize.top + activeResize.height + dy, activeResize.parentH);
+    bottom = Math.max(bottom, top + MIN_H);
+  }
+  // West edge
+  if (d.includes('w')) {
+    left = Math.max(activeResize.left + dx, 0);
+    left = Math.min(left, right - MIN_W);
+  }
+  // North edge
+  if (d.includes('n')) {
+    top = Math.max(activeResize.top + dy, 0);
+    top = Math.min(top, bottom - MIN_H);
+  }
+
+  const width = right - left;
+  const height = bottom - top;
+
+  windowContainer.style.left = left + 'px';
+  windowContainer.style.top = top + 'px';
+  windowContainer.style.width = width + 'px';
+  windowContainer.style.height = height + 'px';
+});
+
+window.addEventListener('pointerup', (e) => {
+  if (!activeResize || e.pointerId !== activeResize.pointerId) return;
+  activeResize = null;
+});
+
+// widgets open
+upBtn.addEventListener("click", () => {
+  widget.classList.toggle("show");
+});
+// show activate the widgets
+let hightlights = function () {
+  toggles.forEach((img, index) => {
+    const key = `toggle-${index}`;
+
+    // Load saved state
+    if (localStorage.getItem(key) === "true") {
+      img.classList.add("active");
+    }
+
+    img.addEventListener("click", () => {
+      img.classList.toggle("active");
+      localStorage.setItem(key, img.classList.contains("active"));
+    });
+  });
+};
+hightlights();
+// brightness
+let brightnessapply = function () {
+  // Get saved brightness or default to full (100)
+  const savedBrightness = localStorage.getItem("brightness") || "100";
+  brightnessSlider.value = savedBrightness;
+
+  // Apply brightness
+  function applyBrightness(value) {
+    const opacity = 1 - value / 100;
+    brightnessOverlay.style.opacity = opacity;
+    localStorage.setItem("brightness", value);
+  }
+
+  // Initial brightness
+  applyBrightness(savedBrightness);
+
+  // Update brightness on slider change
+  brightnessSlider.addEventListener("input", () => {
+    applyBrightness(brightnessSlider.value);
+  });
+};
+brightnessapply();
+// date and time
+let datetime = function () {
+  setInterval(() => {
+    let currenttime = new Date();
+    function showDateOnly() {
+      const options = {
+        weekday: "long",
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      };
+
+      const formattedDate = currenttime.toLocaleDateString("en-IN", options);
+      document.getElementById("date").textContent = formattedDate;
+    }
+
+    showDateOnly();
+
+    hrs.innerHTML =
+      (currenttime.getHours() < 10 ? "0" : "") + currenttime.getHours();
+    min.innerHTML =
+      (currenttime.getMinutes() < 10 ? "0" : "") + currenttime.getMinutes();
+    sec.innerHTML =
+      (currenttime.getSeconds() < 10 ? "0" : "") + currenttime.getSeconds();
+  }, 1000);
+};
+datetime();
+
+// drag the window
+let drag = function(){
+  // ===== Drag to move (#window title bar) =====
+const titlebar = document.getElementById('window'); // the top bar
+
+let dragging = null;
+
+titlebar.addEventListener('pointerdown', (e) => {
+  // Left mouse only; allow touch/pen
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  // Don't drag when clicking mini/max/close
+  if (e.target.closest('#mmc-image')) return;
+  // Don't drag when maximized
+  if (typeof isMaximized !== 'undefined' && isMaximized) return;
+
+  e.preventDefault();
+
+  // Convert centered position (translate) to px so dragging is stable
+  ensurePixelPosition();
+
+  const rect = windowContainer.getBoundingClientRect();
+  const parentRect = screenEl.getBoundingClientRect();
+
+  dragging = {
+    pointerId: e.pointerId,
+    startX: e.clientX,
+    startY: e.clientY,
+    startLeft: rect.left - parentRect.left,
+    startTop: rect.top - parentRect.top,
+    w: rect.width,
+    h: rect.height,
+    parentW: parentRect.width,
+    parentH: parentRect.height
+  };
+
+  titlebar.setPointerCapture?.(e.pointerId);
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!dragging || e.pointerId !== dragging.pointerId) return;
+
+  const dx = e.clientX - dragging.startX;
+  const dy = e.clientY - dragging.startY;
+
+  let left = dragging.startLeft + dx;
+  let top  = dragging.startTop + dy;
+
+  // Keep inside #screen
+  const maxLeft = Math.max(0, dragging.parentW - dragging.w);
+  const maxTop  = Math.max(0, dragging.parentH - dragging.h);
+  left = Math.min(Math.max(0, left), maxLeft);
+  top  = Math.min(Math.max(0, top),  maxTop);
+
+  windowContainer.style.left = left + 'px';
+  windowContainer.style.top  = top  + 'px';
+});
+
+function endDrag(e) {
+  if (!dragging || e.pointerId !== dragging.pointerId) return;
+  titlebar.releasePointerCapture?.(e.pointerId);
+  dragging = null;
+}
+
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+}
+drag();
+
+// Refresh
+document.getElementById("Refresh").addEventListener('click' ,()=>{
+  window.location.reload()
+});
+
+

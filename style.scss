@@ -1,0 +1,368 @@
+body {
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, sans-serif;
+  box-sizing: border-box;
+  background-color: #fff;
+  background-size: cover;
+  background-position: center;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+}
+
+#screen {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Brightness overlay on top of everything */
+#brightnessOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: black;
+  opacity: 0; /* Full brightness by default */
+  pointer-events: none;
+  z-index: 9999;
+  transition: opacity 0.2s ease;
+}
+
+#icons {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px; /* use full width so columns can grow */
+  bottom: 40px; /* leave space for bottom menu */
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  gap: 8px;
+
+  img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+  }
+  .image-div {
+    width: 100px;
+    height: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    p {
+      margin-top: 1px;
+      text-align: center;
+    }
+  }
+}
+
+section {
+  width: 100%;
+  height: 100%;
+  #widget {
+    position: fixed;
+    right: 10px;
+    bottom: 35px;
+    background-color: rgba(173, 170, 170, 0.751);
+    display: flex;
+    flex-direction: column;
+    height: 40%;
+    width: 370px;
+    gap: 20px;
+    z-index: 9;
+
+    /* Animation Properties */
+    opacity: 0;
+    transform: translateY(100px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    border-radius: 10px;
+  }
+
+  #widget.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    #top {
+      img {
+        width: 100%;
+        height: 180px;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
+      }
+    }
+    #middle {
+      display: flex;
+      justify-content: space-around;
+    }
+    #middle img.active {
+      filter: brightness(1.3);
+      background-color: rgb(159, 193, 218);
+      border-radius: 3px;
+    }
+
+    #bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 10px;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-group img {
+      width: 24px;
+      height: 24px;
+    }
+
+    .slider-group input[type="range"] {
+      flex: 1;
+    }
+
+    img {
+      height: 30px;
+      width: 30px;
+    }
+
+    #up {
+      height: 10px;
+      width: 10px;
+    }
+  }
+  #widget.hidden {
+    display: none;
+  }
+
+  #menu {
+    bottom: 0;
+    position: absolute;
+    background-color: rgba(173, 170, 170, 0.751);
+    width: 100%;
+    height: 33px;
+
+    #menu-icons {
+      position: absolute;
+      left: 40%;
+      bottom: 0;
+      display: flex;
+      flex-direction: row;
+      width: 20%;
+      height: 30px;
+
+      #thispc {
+        display: none;
+      }
+      #recycle {
+        display: none;
+      }
+      #brave {
+        display: none;
+      }
+      #file {
+        display: none;
+      }
+      #folder {
+        display: none;
+      }
+      #vscode {
+        display: none;
+      }
+
+      .image-div-menu {
+        width: 50%;
+        height: 30px;
+        .image-div-menu {
+          height: 25px;
+          width: 25px;
+        }
+      }
+    }
+
+    #up {
+      position: fixed;
+      bottom: 0px;
+      right: 355px;
+      border-radius: 5px;
+    }
+
+    #up img {
+      height: 25px;
+      width: 25px;
+      cursor: pointer;
+    }
+
+    #date {
+      position: fixed;
+      bottom: 0px;
+      right: 115px;
+      font-size: 20px;
+      padding: 3px;
+    }
+
+    #Time {
+      position: fixed;
+      bottom: 0px;
+      right: 0;
+      display: flex;
+      font-size: 20px;
+      gap: 5px;
+      width: 100px;
+      padding: 3px;
+      cursor: default;
+    }
+  }
+}
+
+
+#window-container {
+  display: none;
+  width: 50%;
+  height: 50%;
+  background-color: rgb(29, 33, 33);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  #window {
+    height: 30px;
+    background-color: rgb(255, 255, 255);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    span {
+      font-size: 20px;
+      padding: 5px;
+    }
+
+    #mmc-image {
+      position: absolute;
+      right: 20px;
+      height: 10px;
+      display: flex;
+      gap: 15px;
+    }
+  }
+}
+
+/* Make the title bar look draggable */
+#window {
+  cursor: default;
+  user-select: none;
+}
+#mmc-image img {
+  cursor: pointer;
+}
+/* Resize handles */
+#window-container {
+  position: absolute; /* already set, but reaffirm here */
+  box-sizing: border-box;
+}
+
+#window-container .resize-handle {
+  position: absolute;
+  z-index: 10;
+  touch-action: none; /* smoother touch/pen resize */
+  /* background: rgba(0,0,0,0.001); */ /* uncomment for easier grabbing while debugging */
+}
+
+/* Edges (slim bands, offset slightly outside so they don’t block titlebar clicks) */
+#window-container .resize-handle.n {
+  top: -4px;
+  left: 8px;
+  right: 8px;
+  height: 8px;
+  cursor: ns-resize;
+}
+#window-container .resize-handle.s {
+  bottom: -4px;
+  left: 8px;
+  right: 8px;
+  height: 8px;
+  cursor: ns-resize;
+}
+#window-container .resize-handle.e {
+  right: -4px;
+  top: 8px;
+  bottom: 8px;
+  width: 8px;
+  cursor: ew-resize;
+}
+#window-container .resize-handle.w {
+  left: -4px;
+  top: 8px;
+  bottom: 8px;
+  width: 8px;
+  cursor: ew-resize;
+}
+
+/* Corners */
+#window-container .resize-handle.ne {
+  right: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  cursor: nesw-resize;
+}
+#window-container .resize-handle.nw {
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  cursor: nwse-resize;
+}
+#window-container .resize-handle.se {
+  right: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  cursor: nwse-resize;
+}
+#window-container .resize-handle.sw {
+  left: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  cursor: nesw-resize;
+}
+
+// Right Click Menu
+.ClickMenu {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  background-color: rgba(182, 201, 214, 0.974);
+  color: black;
+  left: 50%;
+  top: 30%;
+  padding-left: 6px;
+  padding-right: 6px;
+  border-radius: 5px;
+  width: 150px;
+  line-height: 0.3;
+  border: 1px solid rgba(50, 50, 50, 0.761);
+  box-shadow: 1px 1px 1px rgb(30, 30, 30);
+  cursor: default;
+
+  p {
+    background-color: rgba(173, 170, 170, 0.751);
+    padding: 10px 10px;
+    border-radius: 1px;
+    margin: 3.5px 0;
+    mix-blend-mode: color-burn;
+  }
+}
