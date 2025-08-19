@@ -17,6 +17,9 @@ const windowContainer = document.getElementById("window-container");
 const ClickMenu = document.getElementsByClassName("ClickMenu");
 const body = document.querySelector("body");
 
+function hideCtx() {
+  ctxMenu.classList.remove('show');
+}
 
 let wallpapers = function(){
   
@@ -113,6 +116,7 @@ createFolderBtn.addEventListener('click', () => {
   folderNames.push('New Folder');
   save();
   makeFolder('New Folder', true);
+  hideCtx();
 });
 
 // let Delete = function(){
@@ -424,16 +428,14 @@ document.getElementById("Refresh").addEventListener('click' ,()=>{
   window.location.reload()
 });
 
-
+// start here
 // Simple desktop-only context menu
 const ctxMenu = document.getElementById('RightMenu');
 const screenE = document.getElementById('screen');
 const taskbarEl = document.getElementById('menu');
 const iconsEl = document.getElementById('icons');
 
-function hideCtx() {
-  ctxMenu.classList.remove('show');
-}
+
 
 function showCtxAt(x, y) {
   // show off-screen to measure, then clamp to viewport
@@ -476,3 +478,234 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') hideCtx();
 });
 window.addEventListener('resize', hideCtx);
+// ends here
+
+
+// make new folder start here
+// Meake a new folder
+function makeFolder(name = 'New Folder', focus = false) {
+  const div = document.createElement('div');
+  div.className = 'image-div user-folder'; // <- mark as user-created
+
+  const img = document.createElement('img');
+  img.src = 'open-folder.png';
+  img.alt = 'Folder';
+
+  const label = document.createElement('p');
+  label.className = 'folder-name';
+  label.contentEditable = 'true';
+  label.spellcheck = false;
+  label.textContent = name;
+
+  label.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); label.blur(); }
+  });
+  label.addEventListener('blur', () => syncFolderNames());
+
+  div.append(img, label);
+  iconsContainer.appendChild(div);
+
+  if (focus) {
+    setTimeout(() => {
+      label.focus();
+      const sel = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }, 0);
+  }
+}
+
+
+
+function syncFolderNames() {
+  const names = [...iconsContainer.querySelectorAll('.user-folder .folder-name')]
+    .map(p => p.textContent.trim() || 'New Folder');
+  localStorage.setItem('folderNames', JSON.stringify(names));
+}
+
+
+// Folder-only context menu
+const folderMenu = document.getElementById('FolderMenu');
+let targetFolder = null;
+
+function openFolderMenu(x, y) {
+  folderMenu.style.left = '-9999px';
+  folderMenu.style.top = '-9999px';
+  folderMenu.classList.add('show');
+
+  const r = folderMenu.getBoundingClientRect();
+  const left = Math.min(x, window.innerWidth - r.width - 4);
+  const top  = Math.min(y, window.innerHeight - r.height - 4);
+  folderMenu.style.left = left + 'px';
+  folderMenu.style.top  = top + 'px';
+}
+
+function closeFolderMenu() {
+  folderMenu.classList.remove('show');
+  targetFolder = null;
+}
+
+// Right-click ONLY on created folders
+iconsContainer.addEventListener('contextmenu', (e) => {
+  const folderEl = e.target.closest('.user-folder');
+  if (!folderEl) return;           // ignore non-created icons
+
+  e.preventDefault();              // block browser menu
+  e.stopPropagation();             // don't trigger the desktop menu handler
+
+  targetFolder = folderEl;
+  openFolderMenu(e.clientX, e.clientY);
+});
+
+// Keep the folder menu open if right-clicking on it
+folderMenu.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// Click outside closes the folder menu
+document.addEventListener('pointerdown', (e) => {
+  if (folderMenu.classList.contains('show') && !folderMenu.contains(e.target)) {
+    closeFolderMenu();
+  }
+});
+
+// Delete action
+document.getElementById('FolderDelete').addEventListener('click', () => {
+  if (!targetFolder) return;
+
+  targetFolder.remove();
+  syncFolderNames();  // update localStorage
+  closeFolderMenu();  // hide the menu
+  document.getElementById('2').src = "icons8-recycle-bin-50.png";
+});
+
+// Optional: close on Esc
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeFolderMenu();
+});
+// delete the folder ends here
+
+
+// create a new file start's here
+// ====== FILES: create, rename (Enter to finish), persist, delete ======
+
+
+// Load saved file names
+let fileNames = JSON.parse(localStorage.getItem('fileNames') || '[]');
+function saveFiles() {
+  localStorage.setItem('fileNames', JSON.stringify(fileNames));
+}
+function syncFileNames() {
+  const names = [...iconsContainer.querySelectorAll('.user-file .file-name')]
+    .map(p => p.textContent.trim() || 'New File');
+  fileNames = names;
+  saveFiles();
+}
+
+// Create a file icon on the desktop
+function makeFile(name = 'New File', focus = false) {
+  const div = document.createElement('div');
+  div.className = 'image-div user-file'; // mark user-created files
+
+  const img = document.createElement('img');
+  img.src = 'word.png'; // change if you have another icon
+  img.alt = 'File';
+
+  const label = document.createElement('p');
+  label.className = 'file-name';
+  label.contentEditable = 'true';
+  label.spellcheck = false;
+  label.textContent = name;
+
+  // Finish rename on Enter or when leaving the label
+  label.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); label.blur(); }
+  });
+  label.addEventListener('blur', syncFileNames);
+
+  div.append(img, label);
+  iconsContainer.appendChild(div);
+
+  if (focus) {
+    setTimeout(() => {
+      label.focus();
+      const sel = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }, 0);
+  }
+}
+
+// Rebuild files on load
+fileNames.forEach(n => makeFile(n));
+
+// Create File from desktop menu
+const createFileBtn = document.getElementById('CreateFile');
+if (createFileBtn) {
+  createFileBtn.addEventListener('click', () => {
+    fileNames.push('New File');
+    saveFiles();
+    makeFile('New File', true);
+    hideCtx();
+    // Close desktop menu if your helper exists
+    if (typeof closeMenu === 'function') closeMenu();
+  });
+}
+
+// ====== File-only context menu (Delete) ======
+const fileMenu = document.getElementById('FileMenu');
+let targetFile = null;
+
+function openFileMenu(x, y) {
+  fileMenu.style.left = '-9999px';
+  fileMenu.style.top = '-9999px';
+  fileMenu.classList.add('show');
+
+  const r = fileMenu.getBoundingClientRect();
+  const left = Math.min(x, window.innerWidth - r.width - 4);
+  const top  = Math.min(y, window.innerHeight - r.height - 4);
+  fileMenu.style.left = left + 'px';
+  fileMenu.style.top  = top  + 'px';
+}
+function closeFileMenu() {
+  fileMenu.classList.remove('show');
+  targetFile = null;
+}
+
+// Right-click on a user-created file only
+iconsContainer.addEventListener('contextmenu', (e) => {
+  const fileEl = e.target.closest('.user-file');
+  if (!fileEl) return;           // let other context menus handle their cases
+
+  e.preventDefault();            // block browser menu
+  e.stopPropagation();           // prevent opening the desktop menu
+
+  targetFile = fileEl;
+  openFileMenu(e.clientX, e.clientY);
+  
+});
+
+// Keep menu open if right-clicking the menu itself
+fileMenu.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// Delete action
+document.getElementById('FileDelete').addEventListener('click', () => {
+  if (!targetFile) return;
+  targetFile.remove();
+  syncFileNames();   // update localStorage
+  closeFileMenu();
+  document.getElementById('2').src = "icons8-recycle-bin-50.png";
+});
+
+// Click/tap outside or Esc closes the file menu
+document.addEventListener('pointerdown', (e) => {
+  if (fileMenu.classList.contains('show') && !fileMenu.contains(e.target)) {
+    closeFileMenu();
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeFileMenu();
+});
+// create a file end's here

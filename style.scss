@@ -370,3 +370,7 @@ section {
 .ClickMenu.show {
   display: flex;
 }
+
+
+.ClickMenu { display: none; position: absolute; z-index: 1000; }
+.ClickMenu.show { display: flex; }
