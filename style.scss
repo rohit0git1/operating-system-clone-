@@ -342,14 +342,12 @@ section {
 
 // Right Click Menu
 .ClickMenu {
-  display: flex;
-  flex-direction: column;
+  display: none;            /* hide by default */
   position: absolute;
+  z-index: 1000;            /* above most UI */
   background-color: rgba(182, 201, 214, 0.974);
   color: black;
-  left: 50%;
-  top: 30%;
-  padding-left: 6px;
+   padding-left: 6px;
   padding-right: 6px;
   border-radius: 5px;
   width: 150px;
@@ -357,6 +355,8 @@ section {
   border: 1px solid rgba(50, 50, 50, 0.761);
   box-shadow: 1px 1px 1px rgb(30, 30, 30);
   cursor: default;
+  flex-direction: column; 
+  
 
   p {
     background-color: rgba(173, 170, 170, 0.751);
@@ -365,4 +365,8 @@ section {
     margin: 3.5px 0;
     mix-blend-mode: color-burn;
   }
+}
+
+.ClickMenu.show {
+  display: flex;
 }

@@ -49,6 +49,7 @@ let wallpapers = function(){
             const newImageUrl = imagePaths[currentImageIndex];
             document.body.style.backgroundImage = `url("${newImageUrl}")`;
             localStorage.setItem('backgroundIndex', currentImageIndex);
+            hideCtx();
         });
 }
 wallpapers();
@@ -113,6 +114,11 @@ createFolderBtn.addEventListener('click', () => {
   save();
   makeFolder('New Folder', true);
 });
+
+// let Delete = function(){
+
+// }
+
 
 
 // for ThisPC window open
@@ -419,3 +425,54 @@ document.getElementById("Refresh").addEventListener('click' ,()=>{
 });
 
 
+// Simple desktop-only context menu
+const ctxMenu = document.getElementById('RightMenu');
+const screenE = document.getElementById('screen');
+const taskbarEl = document.getElementById('menu');
+const iconsEl = document.getElementById('icons');
+
+function hideCtx() {
+  ctxMenu.classList.remove('show');
+}
+
+function showCtxAt(x, y) {
+  // show off-screen to measure, then clamp to viewport
+  ctxMenu.style.left = '-9999px';
+  ctxMenu.style.top = '-9999px';
+  ctxMenu.classList.add('show');
+
+  const r = ctxMenu.getBoundingClientRect();
+  const maxLeft = Math.max(0, window.innerWidth - r.width - 4);
+  const maxTop = Math.max(0, window.innerHeight - r.height - 4);
+
+  ctxMenu.style.left = Math.min(x, maxLeft) + 'px';
+  ctxMenu.style.top = Math.min(y, maxTop) + 'px';
+}
+
+// Right-click on blank desktop only
+screenEl.addEventListener('contextmenu', (e) => {
+  const onTaskbar = e.target.closest('#menu');
+  const onIcon = e.target.closest('#icons .image-div');
+
+  // Block browser menu everywhere in the screen area
+  e.preventDefault();
+
+  if (onTaskbar || onIcon) {
+    hideCtx();
+    return;
+  }
+
+  showCtxAt(e.clientX, e.clientY);
+});
+
+// Keep it open if you right-click on the menu itself
+ctxMenu.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// Hide menu on click outside, Esc, resize
+document.addEventListener('pointerdown', (e) => {
+  if (!ctxMenu.contains(e.target)) hideCtx();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') hideCtx();
+});
+window.addEventListener('resize', hideCtx);
