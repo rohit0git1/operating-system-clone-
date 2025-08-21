@@ -425,8 +425,8 @@ section {
   width: 100%;
   background: #fff;
   border: 1px solid #e5e7eb;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  z-index: 2;
 }
 .search-group {
   position: relative;
@@ -439,8 +439,77 @@ section {
   width: 100%;
   background: #fff;
   border: 1px solid #e5e7eb;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   z-index: 10;
 }
 /* (Optional) Adjust the Google CSE styling if needed */
 
+#window-content.this-pc {
+  background: rgb(29, 33, 33);
+  color: white;
+}
+
+#window-content {
+  flex: 1;
+  overflow: auto;
+  background: #fff;
+  padding: 10px;
+  position: relative; /* Add this */
+  min-height: 300px; /* Add minimum height */
+}
+
+/* When Brave is open, allow overflow for suggestions */
+#window-content.brave {
+  background: #fff; /* Change from dark background for better visibility */
+  color: #000;
+  background: rgb(29, 33, 33);
+}
+
+/* Google Custom Search Engine Styles */
+#window-content.brave {
+  position: relative;
+  overflow: visible; /* Allow suggestions to show outside content area */
+}
+
+/* Style the Google CSE container */
+.gsc-control-cse {
+  background-color: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+/* Style the search form */
+.gsc-search-box {
+  margin-bottom: 0 !important;
+}
+
+/* Ensure the search button and input are properly aligned */
+.gsc-search-box-tools .gsc-search-box .gsc-input {
+  padding-right: 12px !important;
+}
+
+/* Style the results/suggestions container */
+.gsc-results-wrapper-nooverlay {
+  position: relative !important;
+  width: 100% !important;
+  max-height: 400px !important;
+  overflow-y: auto !important;
+}
+
+/* Ensure suggestions dropdown appears below the search box */
+.gsc-completion-container {
+  position: absolute !important;
+  top: 100% !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 1000 !important;
+  background: white !important;
+  border: 1px solid #ddd !important;
+  border-top: none !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Style individual suggestion items */
+.gsc-completion-container .gsc-completion-selected {
+  background-color: #f0f0f0 !important;
+}

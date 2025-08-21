@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Operating System</title>
     <link rel="stylesheet" href="style.css" />
-    <script async src="https://cse.google.com/cse.js?cx=a6e37f6a0b46a47ef"></script>
+    <script
+      async
+      src="https://cse.google.com/cse.js?cx=a6e37f6a0b46a47ef"
+    ></script>
   </head>
   <body>
     <div id="screen">
@@ -138,16 +141,19 @@
         <p id="CreateFile">Create File</p>
         <p id="ChangeWallpaper">Change Wallpaper</p>
       </div>
+      <!-- Single reusable window -->
       <div class="win" id="window-container">
         <div id="window">
-          <span>This PC</span>
+          <span id="window-title">Window</span>
           <div id="mmc-image">
             <img id="mini" src="window-minimize.png" />
             <img id="max" src="maximize.png" />
             <img id="close" src="close.png" />
           </div>
         </div>
-        <div>Main content</div>
+        <div id="window-content">
+          <!-- Content will be dynamically inserted here -->
+        </div>
         <div class="handle" data-dir="n"></div>
         <div class="handle" data-dir="ne"></div>
         <div class="handle" data-dir="e"></div>
@@ -157,21 +163,6 @@
         <div class="handle" data-dir="w"></div>
         <div class="handle" data-dir="nw"></div>
       </div>
-      
-      <!-- New search window for Brave  -->
-      <div class="win" id="searchWindow">
-        <div id="search-window-top">
-          <span>Brave Search</span>
-          <img id="search-close" src="close.png" alt="Close" />
-        </div>
-        <div id="search-window-content">
-          <!-- This element will render the Google CSE search box and results.
-               The data-linktarget="_self" ensures that when a result link is clicked,
-               it opens in the same window. -->
-          <div class="gcse-search" data-linktarget="_self"></div>
-        </div>
-      </div>
-
       <div id="brightnessOverlay"></div>
     </div>
 
