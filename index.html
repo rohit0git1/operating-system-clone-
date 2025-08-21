@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Operating System</title>
     <link rel="stylesheet" href="style.css" />
+    <script async src="https://cse.google.com/cse.js?cx=a6e37f6a0b46a47ef"></script>
   </head>
   <body>
     <div id="screen">
@@ -22,7 +23,6 @@
             <img id="3" src="icons8-brave-web-browser-48.png" alt="" />
             <p>Brave</p>
           </div>
-
           <div class="image-div">
             <img id="4" src="open-folder.png" alt="" />
             <p>Folder</p>
@@ -42,13 +42,11 @@
             <div id="top">
               <img id="music" src="music widget.png" alt="" />
             </div>
-
             <div id="middle">
               <img src="wi-fi-icon.png" alt="" />
               <img src="bluetooth.png" alt="" />
               <img src="hotspot.png" alt="" />
             </div>
-
             <div id="bottom">
               <div class="slider-group">
                 <img src="sun.png" alt="" />
@@ -89,7 +87,6 @@
                   alt=""
                 />
               </div>
-
               <div class="image-div-menu">
                 <img
                   id="folder"
@@ -160,6 +157,21 @@
         <div class="handle" data-dir="w"></div>
         <div class="handle" data-dir="nw"></div>
       </div>
+      
+      <!-- New search window for Brave  -->
+      <div class="win" id="searchWindow">
+        <div id="search-window-top">
+          <span>Brave Search</span>
+          <img id="search-close" src="close.png" alt="Close" />
+        </div>
+        <div id="search-window-content">
+          <!-- This element will render the Google CSE search box and results.
+               The data-linktarget="_self" ensures that when a result link is clicked,
+               it opens in the same window. -->
+          <div class="gcse-search" data-linktarget="_self"></div>
+        </div>
+      </div>
+
       <div id="brightnessOverlay"></div>
     </div>
 

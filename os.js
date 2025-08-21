@@ -718,3 +718,87 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeFileMenu();
 });
 // create a file end's here
+
+// --- Brave Search Window Functionality ---
+const braveIcon = document.getElementById("3");
+braveIcon.addEventListener("dblclick", () => {
+  document.getElementById("searchWindow").style.display = "block";
+  brave.style.display = "block";
+});
+
+braveIcon.addEventListener("click", () => {
+  // You can use a short timeout if you want to prevent accidental multiple openings:
+  setTimeout(() => {
+    document.getElementById("searchWindow").style.display = "block";
+  }, 100);
+});
+
+// Close the search window when the user clicks the close icon
+document.getElementById("search-close").addEventListener("click", () => {
+  document.getElementById("searchWindow").style.display = "none";
+  brave.style.display = "none";
+});
+
+// Optional: If you want to force all result links (after the search loads)
+// to open in the same window even if Google CSE adds a target attribute, you can delegate:
+document.addEventListener("click", function (e) {
+  // Check if the clicked element is a link within the search window
+  if (
+    e.target.tagName.toLowerCase() === "a" &&
+    e.target.closest("#searchWindow")
+  ) {
+    e.preventDefault();
+    // Open the link in the same window (set window.location)
+    window.location.href = e.target.href;
+  }
+});
+//  Auto-complete positioning for the mini ("Brave") window
+const searchWin = document.getElementById("searchWindow");
+
+function repositionSuggestionBox() {
+  // 1. Find the table. Google regenerates it every time you type,
+  //    so we query each time.
+  const suggest = document.querySelector("table.gsc-completion-container");
+  if (!suggest) return;
+
+  // 2. Move it *inside* the Brave window the first time we see it.
+  if (!searchWin.contains(suggest)) {
+    searchWin.appendChild(suggest);
+    // Let it break out of the window’s padding / overflow:
+    suggest.style.position = "absolute";
+    suggest.style.zIndex = "99999";
+  }
+
+  // 3. Re-calculate where it should sit.
+  const input = searchWin.querySelector("input.gsc-input");
+  if (!input) return;
+
+  const iRect = input.getBoundingClientRect(); // input relative to viewport
+  const wRect = searchWin.getBoundingClientRect(); // window …
+  const left = iRect.left - wRect.left; // -> convert to window coords
+  const top = iRect.bottom - wRect.top;
+
+  suggest.style.left = left + "px";
+  suggest.style.top = top + "px";
+  suggest.style.width = iRect.width + "px";
+}
+
+// a)  Observe DOM mutations so we know when the table appears.
+new MutationObserver(repositionSuggestionBox).observe(document.body, {
+  childList: true,
+  subtree: true,
+});
+
+// b)  Typing in the search box.
+document.addEventListener("keyup", repositionSuggestionBox);
+
+// c)  Whenever you drag / resize your Brave window,
+//     simply call `repositionSuggestionBox()` at the end of that logic.
+//     Example (if you already have a pointer-move handler):
+window.addEventListener("pointerup", repositionSuggestionBox);
+
+// d)  Run once when the window first opens (small timeout so CSE can build its DOM):
+document.getElementById("brave").addEventListener("dblclick", () => {
+  setTimeout(repositionSuggestionBox, 200);
+});
+

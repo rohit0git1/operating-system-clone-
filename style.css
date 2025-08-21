@@ -364,4 +364,73 @@ section #menu #Time {
 
 .ClickMenu.show {
   display: flex;
-}/*# sourceMappingURL=style.css.map */
+}
+
+/* Styles for the Brave Search window */
+#searchWindow {
+  display: none; /* hidden by default */
+  width: 60%;
+  height: 70%;
+  background-color: #fff;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+  border: 2px solid #ccc;
+  overflow: auto;
+  z-index: 1000;
+  border-radius: 5px;
+}
+
+#search-window-top {
+  background: #444;
+  color: #fff;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: move; /* Allow dragging if you add that functionality */
+}
+
+#search-window-top img {
+  height: 20px;
+  width: 20px;
+  cursor: pointer;
+}
+
+#search-window-content {
+  padding: 10px;
+}
+
+.search-group {
+  position: relative;
+}
+
+.suggestions {
+  position: absolute;
+  top: 100%; /* directly below the input */
+  left: 0;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  z-index: 10;
+}
+
+.search-group {
+  position: relative;
+}
+
+.suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  z-index: 10;
+}
+
+/* (Optional) Adjust the Google CSE styling if needed *//*# sourceMappingURL=style.css.map */
