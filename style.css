@@ -42,8 +42,8 @@ body {
   position: absolute;
   top: 10px;
   left: 10px;
-  right: 10px; /* use full width so columns can grow */
-  bottom: 40px; /* leave space for bottom menu */
+  right: 10px;
+  bottom: 40px;
   display: flex;
   flex-flow: column wrap;
   align-content: flex-start;
@@ -234,9 +234,9 @@ section {
 
 /* Right Click Menu */
 .ClickMenu {
-  display: none; /* hide by default */
+  display: none;
   position: absolute;
-  z-index: 1000; /* above most UI */
+  z-index: 1000;
   background-color: rgba(224, 227, 228, 0.816);
   color: black;
   padding-left: 6px;
@@ -268,6 +268,8 @@ section {
 /* Independent app windows */
 .app-window {
   position: absolute;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   background-color: #ffffff;
   width: 50%;
@@ -279,7 +281,7 @@ section {
   border: 2px solid #ccc;
   border-radius: 6px;
   overflow: hidden;
-  z-index: 100; /* will be raised by JS */
+  z-index: 100; /* raised by JS */
 }
 
 .app-window .titlebar {
@@ -318,14 +320,15 @@ section {
   padding: 8px;
 }
 
-#close:hover {
+.app-window .btn.close:hover {
   background-color: #ff0000;
   border-radius: 5px;
 }
 
 .app-window .content {
   position: relative;
-  min-height: 95%;
+  flex: 1;
+  min-height: 0;
   overflow: auto;
   padding: 10px;
 }
@@ -407,17 +410,73 @@ section {
   color: #000;
   background-image: url("Screenshot 2025-08-23 164713.png");
   background-size: cover;
+  height: 95%;
 }
 
 .app-window.brave .content {
-  background: #fff; /* White for better CSE contrast */
+  background: #fff; /* Good contrast for CSE */
   color: #000;
-  overflow: visible; /* Allow CSE suggestions dropdown */
+  overflow: visible; /* Allow dropdown */
+}
+
+.app-window.file .content {
+  background: #fafafa;
+  color: #111;
+  height: 90%;
+}
+
+/* Notepad UI */
+.file-editor {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.file-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.file-toolbar .btn {
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  cursor: pointer;
+}
+
+.file-toolbar .btn:hover {
+  background: #f3f4f6;
+}
+
+.file-toolbar .status {
+  margin-left: auto;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.file-textarea {
+  flex: 1;
+  width: 100%;
+  resize: none;
+  border: none;
+  border-radius: 5px;
+  padding: 10px;
+  font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.file-textarea:focus {
+  border-color: #d4e1f1;
+  box-shadow: 0 0 0 3px rgba(196, 210, 227, 0.25);
 }
 
 /* Taskbar minimized indicator */
 .taskbar-min {
-  border-bottom: 3px solid gray !important;
+  border-bottom: 3px solid rgb(97, 96, 96) !important;
 }
 
 /* Google Custom Search Engine tweaks */
