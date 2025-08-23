@@ -5,10 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Operating System</title>
     <link rel="stylesheet" href="style.css" />
-    <script
-      async
-      src="https://cse.google.com/cse.js?cx=a6e37f6a0b46a47ef"
-    ></script>
+    <script async src="https://cse.google.com/cse.js?cx=a6e37f6a0b46a47ef"></script>
   </head>
   <body>
     <div id="screen">
@@ -141,28 +138,7 @@
         <p id="CreateFile">Create File</p>
         <p id="ChangeWallpaper">Change Wallpaper</p>
       </div>
-      <!-- Single reusable window -->
-      <div class="win" id="window-container">
-        <div id="window">
-          <span id="window-title">Window</span>
-          <div id="mmc-image">
-            <img id="mini" src="window-minimize.png" />
-            <img id="max" src="maximize.png" />
-            <img id="close" src="close.png" />
-          </div>
-        </div>
-        <div id="window-content">
-          <!-- Content will be dynamically inserted here -->
-        </div>
-        <div class="handle" data-dir="n"></div>
-        <div class="handle" data-dir="ne"></div>
-        <div class="handle" data-dir="e"></div>
-        <div class="handle" data-dir="se"></div>
-        <div class="handle" data-dir="s"></div>
-        <div class="handle" data-dir="sw"></div>
-        <div class="handle" data-dir="w"></div>
-        <div class="handle" data-dir="nw"></div>
-      </div>
+      <!-- Independent windows are created dynamically by os.js -->
       <div id="brightnessOverlay"></div>
     </div>
 

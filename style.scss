@@ -11,6 +11,7 @@ body {
   overflow: hidden;
   opacity: 0;
   transition: opacity 0.2s ease-in-out;
+  user-select: none;
 }
 
 #screen {
@@ -34,6 +35,7 @@ body {
   transition: opacity 0.2s ease;
 }
 
+/* Desktop icons */
 #icons {
   position: absolute;
   top: 10px;
@@ -44,307 +46,171 @@ body {
   flex-flow: column wrap;
   align-content: flex-start;
   gap: 8px;
-
-  img {
-    width: 50px;
-    height: 50px;
-    object-fit: cover;
-  }
-  .image-div {
-    width: 100px;
-    height: 100px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-
-    p {
-      margin-top: 1px;
-      text-align: center;
-    }
-  }
+}
+#icons .image-div:hover {
+  background-color: rgba(255, 252, 252, 0.447);
+  transition: ease-in-out;
+  border-radius: 6px;
+}
+#icons img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+}
+#icons .image-div {
+  width: 100px;
+  height: 100px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+#icons .image-div p {
+  margin-top: 1px;
+  text-align: center;
+  font-weight: 400;
 }
 
+/* Widget and taskbar */
 section {
   width: 100%;
   height: 100%;
-  #widget {
-    position: fixed;
-    right: 10px;
-    bottom: 35px;
-    background-color: rgba(173, 170, 170, 0.751);
-    display: flex;
-    flex-direction: column;
-    height: 40%;
-    width: 370px;
-    gap: 20px;
-    z-index: 9;
-
-    /* Animation Properties */
-    opacity: 0;
-    transform: translateY(100px);
-    pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    border-radius: 10px;
-  }
-
-  #widget.show {
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
-    #top {
-      img {
-        width: 100%;
-        height: 180px;
-        border-top-left-radius: 10px;
-        border-top-right-radius: 10px;
-      }
-    }
-    #middle {
-      display: flex;
-      justify-content: space-around;
-    }
-    #middle img.active {
-      filter: brightness(1.3);
-      background-color: rgb(159, 193, 218);
-      border-radius: 3px;
-    }
-
-    #bottom {
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-      padding: 10px;
-    }
-
-    .slider-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .slider-group img {
-      width: 24px;
-      height: 24px;
-    }
-
-    .slider-group input[type="range"] {
-      flex: 1;
-    }
-
-    img {
-      height: 30px;
-      width: 30px;
-    }
-
-    #up {
-      height: 10px;
-      width: 10px;
-    }
-  }
-  #widget.hidden {
-    display: none;
-  }
-
-  #menu {
-    bottom: 0;
-    position: absolute;
-    background-color: rgba(173, 170, 170, 0.751);
-    width: 100%;
-    height: 33px;
-
-    #menu-icons {
-      position: absolute;
-      left: 40%;
-      bottom: 0;
-      display: flex;
-      flex-direction: row;
-      width: 20%;
-      height: 30px;
-
-      #thispc {
-        display: none;
-      }
-      #recycle {
-        display: none;
-      }
-      #brave {
-        display: none;
-      }
-      #file {
-        display: none;
-      }
-      #folder {
-        display: none;
-      }
-      #vscode {
-        display: none;
-      }
-
-      .image-div-menu {
-        width: 50%;
-        height: 30px;
-        .image-div-menu {
-          height: 25px;
-          width: 25px;
-        }
-      }
-    }
-
-    #up {
-      position: fixed;
-      bottom: 0px;
-      right: 355px;
-      border-radius: 5px;
-    }
-
-    #up img {
-      height: 25px;
-      width: 25px;
-      cursor: pointer;
-    }
-
-    #date {
-      position: fixed;
-      bottom: 0px;
-      right: 115px;
-      font-size: 20px;
-      padding: 3px;
-    }
-
-    #Time {
-      position: fixed;
-      bottom: 0px;
-      right: 0;
-      display: flex;
-      font-size: 20px;
-      gap: 5px;
-      width: 100px;
-      padding: 3px;
-      cursor: default;
-    }
-  }
 }
-
-#window-container {
+#widget {
+  position: fixed;
+  right: 10px;
+  bottom: 35px;
+  background-color: rgba(173, 170, 170, 0.751);
+  display: flex;
+  flex-direction: column;
+  height: 40%;
+  width: 370px;
+  gap: 20px;
+  z-index: 9;
+  opacity: 0;
+  transform: translateY(100px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  border-radius: 10px;
+}
+#widget.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+#widget.show #top img {
+  width: 100%;
+  height: 180px;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+#widget.show #middle {
+  display: flex;
+  justify-content: space-around;
+}
+#widget.show #middle img.active {
+  filter: brightness(1.3);
+  background-color: rgb(159, 193, 218);
+  border-radius: 3px;
+}
+#widget.show #bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 10px;
+}
+#widget.show .slider-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#widget.show .slider-group img {
+  width: 24px;
+  height: 24px;
+}
+#widget.show .slider-group input[type="range"] {
+  flex: 1;
+}
+#widget.show img {
+  height: 30px;
+  width: 30px;
+}
+#widget.show #up {
+  height: 10px;
+  width: 10px;
+}
+#widget.hidden {
   display: none;
-  width: 50%;
-  height: 50%;
-  background-color: rgb(29, 33, 33);
+}
+
+#menu {
+  bottom: 0;
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-
-  #window {
-    height: 30px;
-    background-color: rgb(255, 255, 255);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    span {
-      font-size: 20px;
-      padding: 5px;
-    }
-
-    #mmc-image {
-      position: absolute;
-      right: 20px;
-      height: 10px;
-      display: flex;
-      gap: 15px;
-    }
-  }
+  background-color: rgba(173, 170, 170, 0.751);
+  width: 100%;
+  height: 33px;
 }
-
-/* Make the title bar look draggable */
-#window {
-  cursor: default;
-  user-select: none;
+#menu-icons {
+  position: absolute;
+  left: 40%;
+  bottom: 0;
+  display: flex;
+  flex-direction: row;
+  width: 20%;
+  height: 30px;
 }
-#mmc-image img {
+#menu-icons #thispc,
+#menu-icons #recycle,
+#menu-icons #brave,
+#menu-icons #file,
+#menu-icons #folder,
+#menu-icons #vscode {
+  display: none; /* shown by JS when needed */
+}
+#menu-icons .image-div-menu {
+  width: 50%;
+  height: 30px;
+}
+#menu-icons .image-div-menu .image-div-menu {
+  height: 25px;
+  width: 25px;
+}
+#up {
+  position: fixed;
+  bottom: 0px;
+  right: 355px;
+  border-radius: 5px;
+}
+#up img {
+  height: 25px;
+  width: 25px;
   cursor: pointer;
 }
-/* Resize handles */
-#window-container {
-  position: absolute; /* already set, but reaffirm here */
-  box-sizing: border-box;
+#date {
+  position: fixed;
+  bottom: 0px;
+  right: 115px;
+  font-size: 20px;
+  padding: 3px;
+}
+#Time {
+  position: fixed;
+  bottom: 0px;
+  right: 0;
+  display: flex;
+  font-size: 20px;
+  gap: 5px;
+  width: 100px;
+  padding: 3px;
+  cursor: default;
 }
 
-#window-container .resize-handle {
-  position: absolute;
-  z-index: 10;
-  touch-action: none; /* smoother touch/pen resize */
-  /* background: rgba(0,0,0,0.001); */ /* uncomment for easier grabbing while debugging */
-}
-
-/* Edges (slim bands, offset slightly outside so they don’t block titlebar clicks) */
-#window-container .resize-handle.n {
-  top: -4px;
-  left: 8px;
-  right: 8px;
-  height: 8px;
-  cursor: ns-resize;
-}
-#window-container .resize-handle.s {
-  bottom: -4px;
-  left: 8px;
-  right: 8px;
-  height: 8px;
-  cursor: ns-resize;
-}
-#window-container .resize-handle.e {
-  right: -4px;
-  top: 8px;
-  bottom: 8px;
-  width: 8px;
-  cursor: ew-resize;
-}
-#window-container .resize-handle.w {
-  left: -4px;
-  top: 8px;
-  bottom: 8px;
-  width: 8px;
-  cursor: ew-resize;
-}
-
-/* Corners */
-#window-container .resize-handle.ne {
-  right: -6px;
-  top: -6px;
-  width: 12px;
-  height: 12px;
-  cursor: nesw-resize;
-}
-#window-container .resize-handle.nw {
-  left: -6px;
-  top: -6px;
-  width: 12px;
-  height: 12px;
-  cursor: nwse-resize;
-}
-#window-container .resize-handle.se {
-  right: -6px;
-  bottom: -6px;
-  width: 12px;
-  height: 12px;
-  cursor: nwse-resize;
-}
-#window-container .resize-handle.sw {
-  left: -6px;
-  bottom: -6px;
-  width: 12px;
-  height: 12px;
-  cursor: nesw-resize;
-}
-
-// Right Click Menu
+/* Right Click Menu */
 .ClickMenu {
   display: none; /* hide by default */
   position: absolute;
   z-index: 1000; /* above most UI */
-  background-color: rgba(182, 201, 214, 0.974);
+  background-color: rgba(224, 227, 228, 0.816);
   color: black;
   padding-left: 6px;
   padding-right: 6px;
@@ -355,148 +221,177 @@ section {
   box-shadow: 1px 1px 1px rgb(30, 30, 30);
   cursor: default;
   flex-direction: column;
-
-  p {
-    background-color: rgba(173, 170, 170, 0.751);
-    padding: 10px 10px;
-    border-radius: 1px;
-    margin: 3.5px 0;
-    mix-blend-mode: color-burn;
-  }
 }
-
+.ClickMenu p {
+  padding: 10px 10px;
+  border-radius: 2px;
+  margin: 3.9px 0;
+}
+.ClickMenu p:hover {
+  background-color: rgba(255, 252, 252);
+  transition: ease-in-out;
+}
 .ClickMenu.show {
   display: flex;
 }
 
-.ClickMenu {
+/* Independent app windows */
+.app-window {
+  position: absolute;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  width: 50%;
+  height: 50%;
+  top: 15%;
+  left: 15%;
   display: none;
-  position: absolute;
-  z-index: 1000;
-}
-.ClickMenu.show {
-  display: flex;
-}
-
-/* Styles for the Brave Search window */
-#searchWindow {
-  display: none; /* hidden by default */
-  width: 60%;
-  height: 70%;
-  background-color: #fff;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
   box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
   border: 2px solid #ccc;
-  overflow: auto;
-  z-index: 1000;
-  border-radius: 5px;
+  border-radius: 6px;
+  overflow: hidden;
+  z-index: 100; /* will be raised by JS */
 }
-
-#search-window-top {
-  background: #444;
-  color: #fff;
-  padding: 8px 12px;
+.app-window .titlebar {
+  height: 30px;
+  background: #fff;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  cursor: move; /* Allow dragging if you add that functionality */
-}
-
-#search-window-top img {
-  height: 20px;
-  width: 20px;
-  cursor: pointer;
-}
-
-#search-window-content {
-  padding: 10px;
-}
-.search-group {
-  position: relative;
-}
-
-.suggestions {
-  position: absolute;
-  top: 100%; /* directly below the input */
-  left: 0;
-  width: 100%;
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  z-index: 2;
-}
-.search-group {
-  position: relative;
-}
-
-.suggestions {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  z-index: 10;
-}
-/* (Optional) Adjust the Google CSE styling if needed */
-
-#window-content.this-pc {
-  background: rgb(29, 33, 33);
+  user-select: none;
+  cursor: default;
+  border-bottom: 1px solid #e5e7eb;
+  font-weight: 300;
+  -webkit-text-stroke: 0.6px black;
   color: white;
 }
-
-#window-content {
-  flex: 1;
-  overflow: auto;
-  background: #fff;
-  padding: 10px;
-  position: relative; /* Add this */
-  min-height: 300px; /* Add minimum height */
+.app-window .titlebar .title {
+  font-size: 16px;
+  padding: 4px 8px;
 }
-
-/* When Brave is open, allow overflow for suggestions */
-#window-content.brave {
-  background: #fff; /* Change from dark background for better visibility */
-  color: #000;
-  background: rgb(29, 33, 33);
+.app-window .titlebar .mmc {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding-right: 12px;
+  height: 30px;
 }
-
-/* Google Custom Search Engine Styles */
-#window-content.brave {
+.app-window .titlebar .mmc img {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  padding: 8px;
+}
+#close:hover {
+  background-color: #ff0000;
+  border-radius: 5px;
+}
+.app-window .content {
   position: relative;
-  overflow: visible; /* Allow suggestions to show outside content area */
+  min-height: 95%;
+  overflow: auto;
+  padding: 10px;
 }
 
-/* Style the Google CSE container */
+/* Resize handles */
+.app-window .resize-handle {
+  position: absolute;
+  z-index: 10;
+  touch-action: none;
+  background: rgba(0, 0, 0, 0.001);
+}
+.app-window .resize-handle.n {
+  top: -4px;
+  left: 8px;
+  right: 8px;
+  height: 8px;
+  cursor: ns-resize;
+}
+.app-window .resize-handle.s {
+  bottom: -4px;
+  left: 8px;
+  right: 8px;
+  height: 8px;
+  cursor: ns-resize;
+}
+.app-window .resize-handle.e {
+  right: -4px;
+  top: 8px;
+  bottom: 8px;
+  width: 8px;
+  cursor: ew-resize;
+}
+.app-window .resize-handle.w {
+  left: -4px;
+  top: 8px;
+  bottom: 8px;
+  width: 8px;
+  cursor: ew-resize;
+}
+.app-window .resize-handle.ne {
+  right: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  cursor: nesw-resize;
+}
+.app-window .resize-handle.nw {
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  cursor: nwse-resize;
+}
+.app-window .resize-handle.se {
+  right: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  cursor: nwse-resize;
+}
+.app-window .resize-handle.sw {
+  left: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  cursor: nesw-resize;
+}
+
+/* Theming */
+.app-window.thispc .content {
+  // background: #fff; /* White for better CSE contrast */
+  color: #000;
+  background-image: url("Screenshot 2025-08-23 164713.png");
+  background-size: cover;
+}
+.app-window.brave .content {
+  background: #fff; /* White for better CSE contrast */
+  color: #000;
+  overflow: visible; /* Allow CSE suggestions dropdown */
+}
+
+/* Taskbar minimized indicator */
+.taskbar-min {
+  border-bottom: 3px solid gray !important;
+}
+
+/* Google Custom Search Engine tweaks */
 .gsc-control-cse {
   background-color: transparent !important;
   border: none !important;
   padding: 0 !important;
 }
-
-/* Style the search form */
 .gsc-search-box {
   margin-bottom: 0 !important;
 }
-
-/* Ensure the search button and input are properly aligned */
 .gsc-search-box-tools .gsc-search-box .gsc-input {
   padding-right: 12px !important;
 }
-
-/* Style the results/suggestions container */
 .gsc-results-wrapper-nooverlay {
   position: relative !important;
   width: 100% !important;
   max-height: 400px !important;
   overflow-y: auto !important;
 }
-
-/* Ensure suggestions dropdown appears below the search box */
 .gsc-completion-container {
   position: absolute !important;
   top: 100% !important;
@@ -508,8 +403,6 @@ section {
   border-top: none !important;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
 }
-
-/* Style individual suggestion items */
 .gsc-completion-container .gsc-completion-selected {
   background-color: #f0f0f0 !important;
 }
