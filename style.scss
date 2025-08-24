@@ -513,3 +513,86 @@ section {
   box-shadow: 0 2px 4px rgba(0,0,0,.1) !important;
 }
 .gsc-completion-container .gsc-completion-selected { background-color: #f0f0f0 !important; };
+
+/* Power overlay */
+.power-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #0b1220 0%, #05070c 100%);
+  display: none;
+  place-items: center;
+  z-index: 10000; /* above everything */
+}
+.power-overlay.show {
+  display: grid;
+}
+.power-card {
+  padding: 5px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  color: #e5e7eb;
+  width: min(92vw, 350px);
+  text-align: center;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.35);
+  display: flex;
+  flex-direction: column;
+  span{
+  margin-top: 10px;
+  padding-top: 10px;
+  font-size: small;
+}
+}
+.power-card h2 {
+  margin: 12px 0 12px;
+  font-weight: 600;
+  letter-spacing: .3px;
+}
+.power-card p {
+  margin: 0 0 18px;
+  color: #cbd5e1;
+}
+
+.power-btn {
+  appearance: none;
+  border: 1px solid #93c5fd;
+  background: linear-gradient(180deg,#3b82f6,#2563eb);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  width: 150px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(59,130,246,0.35);
+}
+.power-btn:hover {
+  filter: brightness(1.05);
+}
+.power-btn.secondary {
+  background: transparent;
+  border-color: #475569;
+  color: #e5e7eb;
+  margin-left: 8px;
+}
+
+/* Taskbar power button */
+#powerBtn {
+  position: fixed;
+  bottom: 0;
+  left: 0; 
+  height: 33px;
+  display: none; /* only visible when powered on */
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  cursor: pointer;
+  z-index: 12;
+}
+#powerBtn img {
+  width: 25px;
+  height: 25px;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.25));
+}
+#powerBtn:hover {
+  background: rgba(0,0,0,0.08);
+}

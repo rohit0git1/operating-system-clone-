@@ -974,3 +974,97 @@ document.getElementById("FileDelete").addEventListener("click", () => {
 // Build from storage
 buildFoldersFromStorage();
 buildFilesFromStorage();
+
+/* ==================== POWER CONTROL (On / Off) ==================== */
+(function initPowerControl() {
+  // 1) Build overlay and taskbar power button
+  const overlay = document.createElement('div');
+  overlay.className = 'power-overlay show';
+  overlay.id = 'powerOverlay';
+  overlay.innerHTML = `
+    <div class="power-card">
+      <h2>Welcome Sir🤖</h2>
+      <p>Click Power On to start your desktop.</p>
+      <div>
+        <button class="power-btn" id="powerOnBtn">⏻ Power On</button>
+      </div>
+      <span>Developed By Rohit Rajak, Made with ❤️</span>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  const powerBtn = document.createElement('div');
+  powerBtn.id = 'powerBtn';
+  powerBtn.title = 'Power';
+  powerBtn.innerHTML = `<img src="power.png" alt="Power" onerror="this.outerHTML='⏻';" />`;
+  document.body.appendChild(powerBtn);
+
+  // 2) Soft power state
+  let poweredOn = false;
+
+  // Helpers to hide all app windows and clear visuals
+  function closeAllAppWindows() {
+    try { hideAllCtxMenus?.(); } catch {}
+    // Close and clear desktop File windows
+    if (window.fileWindows) {
+      window.fileWindows.forEach(w => { try { w.close(); } catch {} });
+      window.fileWindows.clear?.();
+    }
+    // Close and clear Folder windows
+    if (window.folderWindows) {
+      window.folderWindows.forEach(w => { try { w.close(); } catch {} });
+      window.folderWindows.clear?.();
+    }
+    // Close Brave and This PC if you want to fully reset
+    // They may be singletons; just remove all .app-window nodes to be safe
+    document.querySelectorAll('.app-window').forEach(el => el.remove());
+
+    // Hide any taskbar app icons
+    try {
+      taskbarIcons.thisPC && (taskbarIcons.thisPC.style.display = 'none');
+      taskbarIcons.brave && (taskbarIcons.brave.style.display = 'none');
+      taskbarIcons.file && (taskbarIcons.file.style.display = 'none');
+      taskbarIcons.folder && (taskbarIcons.folder.style.display = 'none');
+    } catch {}
+
+    // Hide widget if open
+    try { document.getElementById('widget')?.classList.remove('show'); } catch {}
+  }
+
+  function powerOn() {
+    if (poweredOn) return;
+    poweredOn = true;
+    overlay.classList.remove('show');
+    powerBtn.style.display = 'flex';
+    // Optional: remember last state
+    try { localStorage.setItem('os.power', 'on'); } catch {}
+  }
+
+  function powerOff() {
+    if (!poweredOn) return;
+    // Simple confirm
+    if (!confirm('Power off the desktop? Unsaved changes may be lost.')) return;
+
+    poweredOn = false;
+    closeAllAppWindows();
+    powerBtn.style.display = 'none';
+    overlay.classList.add('show');
+    try { localStorage.setItem('os.power', 'off'); } catch {}
+  }
+
+  // 3) Wire events
+  document.getElementById('powerOnBtn').addEventListener('click', powerOn);
+  powerBtn.addEventListener('click', powerOff);
+
+  // 4) Auto power based on previous session (optional)
+  try {
+    const last = localStorage.getItem('os.power');
+    if (last === 'on') {
+      powerOn();
+    } else {
+      overlay.classList.add('show');
+    }
+  } catch {
+    // default stays off (overlay visible)
+  }
+})();
