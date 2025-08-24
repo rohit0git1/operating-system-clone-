@@ -9,17 +9,19 @@ const iconsContainer = document.getElementById("icons");
 // Desktop Icons
 const thisPcIcon = document.getElementById("1");
 const braveIcon = document.getElementById("3");
-const defaultFileIcon = document.getElementById("5"); // built-in File
+const defaultFolderIcon = document.getElementById("4"); // built-in Folder
+const defaultFileIcon = document.getElementById("5");   // built-in File
 
 // Taskbar Icons
 const taskbarIcons = {
   thisPC: document.getElementById("thispc"),
   brave: document.getElementById("brave"),
+  folder: document.getElementById("folder"),
   file: document.getElementById("file"),
 };
 
 // =================================================================
-// ===== DESKTOP FEATURES (WALLPAPER, ICONS, CONTEXT MENUS)
+// ===== DESKTOP FEATURES (WALLPAPER, CONTEXT MENUS, CLOCK, WIDGET)
 // =================================================================
 
 // --- Wallpaper Changer ---
@@ -56,7 +58,6 @@ function hideAllCtxMenus() {
     .querySelectorAll(".ClickMenu")
     .forEach((menu) => menu.classList.remove("show"));
 }
-
 function showCtxMenu(menu, e) {
   hideAllCtxMenus();
   e.preventDefault();
@@ -71,14 +72,11 @@ function showCtxMenu(menu, e) {
   )}px`;
   menu.classList.add("show");
 }
-
 const screenContextGuard = (e) =>
   !e.target.closest("#icons .image-div") && !e.target.closest("#menu");
 
 screenEl.addEventListener("contextmenu", (e) => {
-  if (screenContextGuard(e)) {
-    showCtxMenu(ctxMenu, e);
-  }
+  if (screenContextGuard(e)) showCtxMenu(ctxMenu, e);
 });
 
 iconsContainer.addEventListener("contextmenu", (e) => {
@@ -99,235 +97,7 @@ document.addEventListener("pointerdown", (e) => {
 
 view.addEventListener("click", () => hideAllCtxMenus());
 Sortby.addEventListener("click", () => hideAllCtxMenus());
-
-document
-  .getElementById("Refresh")
-  .addEventListener("click", () => window.location.reload());
-
-// =================================================================
-// ===== FILES: PERSISTENCE + ICONS + WINDOWS (NOTEPAD)
-// =================================================================
-
-const FILES_KEY = "os.files"; // [{id,name}]
-const DEFAULT_FILE_ID = "default-file";
-
-function genId() {
-  return "f_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-}
-function contentKey(id) {
-  return "os.fileContent." + id;
-}
-function getFiles() {
-  try {
-    return JSON.parse(localStorage.getItem(FILES_KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
-function setFiles(arr) {
-  localStorage.setItem(FILES_KEY, JSON.stringify(arr));
-}
-function getFileName(id) {
-  if (id === DEFAULT_FILE_ID) return "File";
-  const list = getFiles();
-  const f = list.find((x) => x.id === id);
-  return f ? f.name : "Untitled";
-}
-function saveFileContent(id, text) {
-  localStorage.setItem(contentKey(id), text);
-}
-function loadFileContent(id) {
-  return localStorage.getItem(contentKey(id)) || "";
-}
-
-// Create a user file icon on the desktop
-function createFileIcon({ id, name }, focus = false) {
-  const div = document.createElement("div");
-  div.className = "image-div user-file";
-  div.dataset.fileId = id;
-
-  const img = document.createElement("img");
-  img.src = "word.png";
-  img.alt = "file";
-
-  const label = document.createElement("p");
-  label.className = "file-name";
-  label.contentEditable = "true";
-  label.spellcheck = false;
-  label.textContent = name;
-
-  // Rename on blur
-  label.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      label.blur();
-    }
-  });
-  label.addEventListener("blur", () => {
-    const newName = (label.textContent || "").trim() || "New File";
-    // Update storage
-    const list = getFiles();
-    const idx = list.findIndex((x) => x.id === id);
-    if (idx >= 0) {
-      list[idx].name = newName;
-      setFiles(list);
-    }
-    // Update any open window title
-    const inst = fileWindows.get(id);
-    if (inst) {
-      inst.setTitle(newName + " - Notepad");
-    }
-  });
-
-  // Open on double click
-  div.addEventListener("dblclick", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    openFileWindow(id);
-  });
-
-  div.append(img, label);
-  iconsContainer.appendChild(div);
-
-  if (focus) {
-    setTimeout(() => {
-      label.focus();
-      const sel = window.getSelection();
-      const range = document.createRange();
-      range.selectNodeContents(label);
-      sel.removeAllRanges();
-      sel.addRange(range);
-    }, 0);
-  }
-
-  return div;
-}
-
-// Create a new file (via context menu)
-function createNewFile() {
-  const id = genId();
-  const name = "New File";
-  // Update storage
-  const list = getFiles();
-  list.push({ id, name });
-  setFiles(list);
-  // Create icon
-  createFileIcon({ id, name }, true);
-}
-
-// Delete user-created file (and its content)
-function deleteUserFile(fileEl) {
-  const id = fileEl?.dataset?.fileId;
-  if (!id) return;
-  // Remove icon
-  fileEl.remove();
-  // Close and drop any window instance
-  const inst = fileWindows.get(id);
-  if (inst) {
-    inst.close();
-    fileWindows.delete(id);
-  }
-  // Remove from list
-  const list = getFiles().filter((x) => x.id !== id);
-  setFiles(list);
-  // Remove content
-  localStorage.removeItem(contentKey(id));
-  // Recycle bin visual
-  document.getElementById("2").src = "icons8-recycle-bin-50.png";
-  // Update taskbar
-  refreshTaskbarFileState();
-}
-
-// Build all user files from storage
-function buildFilesFromStorage() {
-  const list = getFiles();
-  list.forEach((f) => createFileIcon(f));
-}
-
-// =================================================================
-// ===== FOLDERS (keep your existing simple persistence)
-// =================================================================
-
-let folderNames = JSON.parse(localStorage.getItem("folderNames") || "[]");
-
-function createFolderIcon(name, focus = false) {
-  const div = document.createElement("div");
-  div.className = "image-div user-folder";
-
-  const img = document.createElement("img");
-  img.src = "open-folder.png";
-  img.alt = "folder";
-
-  const label = document.createElement("p");
-  label.className = "folder-name";
-  label.contentEditable = "true";
-  label.spellcheck = false;
-  label.textContent = name;
-
-  label.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      label.blur();
-    }
-  });
-  label.addEventListener("blur", syncFolders);
-
-  div.append(img, label);
-  iconsContainer.appendChild(div);
-
-  if (focus) {
-    setTimeout(() => {
-      label.focus();
-      const sel = window.getSelection();
-      const range = document.createRange();
-      range.selectNodeContents(label);
-      sel.removeAllRanges();
-      sel.addRange(range);
-    }, 0);
-  }
-}
-
-function syncFolders() {
-  folderNames = [
-    ...iconsContainer.querySelectorAll(".user-folder .folder-name"),
-  ].map((p) => p.textContent.trim() || "New Folder");
-  localStorage.setItem("folderNames", JSON.stringify(folderNames));
-}
-
-document.getElementById("Createfolder").addEventListener("click", () => {
-  createFolderIcon("New Folder", true);
-  syncFolders();
-  hideAllCtxMenus();
-});
-
-document.getElementById("CreateFile").addEventListener("click", () => {
-  createNewFile();
-  hideAllCtxMenus();
-});
-
-document.getElementById("FolderDelete").addEventListener("click", () => {
-  if (targetFolder) {
-    targetFolder.remove();
-    syncFolders();
-    hideAllCtxMenus();
-    document.getElementById("2").src = "icons8-recycle-bin-50.png";
-  }
-});
-
-document.getElementById("FileDelete").addEventListener("click", () => {
-  if (targetFile) {
-    deleteUserFile(targetFile);
-    hideAllCtxMenus();
-  }
-});
-
-// Rebuild user-created items on load
-folderNames.forEach((name) => createFolderIcon(name));
-buildFilesFromStorage();
-
-// =================================================================
-// ===== WIDGETS, CLOCK & DATE
-// =================================================================
+document.getElementById("Refresh").addEventListener("click", () => location.reload());
 
 // --- Widget Panel ---
 (function initWidgetPanel() {
@@ -336,9 +106,7 @@ buildFilesFromStorage();
   const toggles = document.querySelectorAll("#middle img");
   const brightnessSlider = document.getElementById("brightness");
   const brightnessOverlay = document.getElementById("brightnessOverlay");
-
   upBtn.addEventListener("click", () => widget.classList.toggle("show"));
-
   toggles.forEach((img, index) => {
     const key = `toggle-${index}`;
     if (localStorage.getItem(key) === "true") img.classList.add("active");
@@ -347,11 +115,9 @@ buildFilesFromStorage();
       localStorage.setItem(key, img.classList.contains("active"));
     });
   });
-
   const savedBrightness = localStorage.getItem("brightness") || "100";
   brightnessSlider.value = savedBrightness;
   brightnessOverlay.style.opacity = 1 - savedBrightness / 100;
-
   brightnessSlider.addEventListener("input", (e) => {
     const value = e.target.value;
     brightnessOverlay.style.opacity = 1 - value / 100;
@@ -365,13 +131,7 @@ buildFilesFromStorage();
   const min = document.getElementById("min");
   const sec = document.getElementById("sec");
   const dateEl = document.getElementById("date");
-  const dateOptions = {
-    weekday: "long",
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  };
-
+  const dateOptions = { weekday: "long", year: "numeric", month: "short", day: "numeric" };
   function updateTime() {
     const now = new Date();
     hrs.textContent = String(now.getHours()).padStart(2, "0");
@@ -379,10 +139,223 @@ buildFilesFromStorage();
     sec.textContent = String(now.getSeconds()).padStart(2, "0");
     dateEl.textContent = now.toLocaleDateString("en-IN", dateOptions);
   }
-
   updateTime();
   setInterval(updateTime, 1000);
 })();
+
+// =================================================================
+// ===== DESKTOP FILES (GLOBAL NOTEPADS)
+// =================================================================
+
+const FILES_KEY = "os.files"; // [{id,name}]
+const DEFAULT_FILE_ID = "default-file";
+function genId() {
+  return "f_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function contentKey(id) { return "os.fileContent." + id; }
+function getFiles() { try { return JSON.parse(localStorage.getItem(FILES_KEY) || "[]"); } catch { return []; } }
+function setFiles(arr) { localStorage.setItem(FILES_KEY, JSON.stringify(arr)); }
+function getFileName(id) {
+  if (id === DEFAULT_FILE_ID) return "File";
+  const list = getFiles();
+  const f = list.find((x) => x.id === id);
+  return f ? f.name : "Untitled";
+}
+function saveFileContent(id, text) { localStorage.setItem(contentKey(id), text); }
+function loadFileContent(id) { return localStorage.getItem(contentKey(id)) || ""; }
+
+function createFileIcon({ id, name }, focus = false) {
+  const div = document.createElement("div");
+  div.className = "image-div user-file";
+  div.dataset.fileId = id;
+  const img = document.createElement("img");
+  img.src = "word.png"; img.alt = "file";
+  const label = document.createElement("p");
+  label.className = "file-name";
+  label.contentEditable = "true";
+  label.spellcheck = false;
+  label.textContent = name;
+
+  label.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); label.blur(); } });
+  label.addEventListener("blur", () => {
+    const newName = (label.textContent || "").trim() || "New File";
+    const list = getFiles();
+    const idx = list.findIndex((x) => x.id === id);
+    if (idx >= 0) { list[idx].name = newName; setFiles(list); }
+    const inst = fileWindows.get(id);
+    if (inst) inst.setTitle(newName + " - Notepad");
+  });
+
+  div.addEventListener("dblclick", (e) => { e.preventDefault(); e.stopPropagation(); openFileWindow(id); });
+
+  div.append(img, label);
+  iconsContainer.appendChild(div);
+
+  if (focus) {
+    setTimeout(() => {
+      label.focus();
+      const sel = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }, 0);
+  }
+  return div;
+}
+
+function createNewFile() {
+  const id = genId();
+  const name = "New File";
+  const list = getFiles();
+  list.push({ id, name });
+  setFiles(list);
+  createFileIcon({ id, name }, true);
+}
+
+function deleteUserFile(fileEl) {
+  const id = fileEl?.dataset?.fileId;
+  if (!id) return;
+  fileEl.remove();
+  const inst = fileWindows.get(id);
+  if (inst) { inst.close(); fileWindows.delete(id); }
+  const list = getFiles().filter((x) => x.id !== id);
+  setFiles(list);
+  localStorage.removeItem(contentKey(id));
+  document.getElementById("2").src = "icons8-recycle-bin-50.png";
+  refreshTaskbarFileState();
+}
+
+function buildFilesFromStorage() {
+  getFiles().forEach((f) => createFileIcon(f));
+}
+
+// =================================================================
+// ===== FOLDERS (PER-FOLDER STORAGE + WINDOWS)
+// =================================================================
+
+const FOLDERS_KEY = "os.folders"; // [{id,name}]
+const DEFAULT_FOLDER_ID = "default-folder";
+function folderFilesKey(folderId) { return `os.folderFiles.${folderId}`; }             // [{id,name}]
+function folderFileContentKey(folderId, fileId) { return `os.folderFileContent.${folderId}.${fileId}`; }
+
+function getFolders() { try { return JSON.parse(localStorage.getItem(FOLDERS_KEY) || "[]"); } catch { return []; } }
+function setFolders(arr) { localStorage.setItem(FOLDERS_KEY, JSON.stringify(arr)); }
+function getFolderName(folderId) {
+  if (folderId === DEFAULT_FOLDER_ID) return "Folder";
+  const f = getFolders().find((x) => x.id === folderId);
+  return f ? f.name : "Folder";
+}
+function getFolderFiles(folderId) {
+  try { return JSON.parse(localStorage.getItem(folderFilesKey(folderId)) || "[]"); } catch { return []; }
+}
+function setFolderFiles(folderId, arr) {
+  localStorage.setItem(folderFilesKey(folderId), JSON.stringify(arr));
+}
+function saveFolderFileContent(folderId, fileId, text) {
+  localStorage.setItem(folderFileContentKey(folderId, fileId), text);
+}
+function loadFolderFileContent(folderId, fileId) {
+  return localStorage.getItem(folderFileContentKey(folderId, fileId)) || "";
+}
+function deleteFolderFileContent(folderId, fileId) {
+  localStorage.removeItem(folderFileContentKey(folderId, fileId));
+}
+
+// Migration from legacy folderNames (optional)
+(function migrateOldFolders() {
+  if (localStorage.getItem(FOLDERS_KEY)) return;
+  const old = JSON.parse(localStorage.getItem("folderNames") || "[]");
+  if (!old.length) return;
+  const converted = old.map((name) => ({ id: "fld_" + Math.random().toString(36).slice(2, 8), name }));
+  setFolders(converted);
+})();
+
+function createFolderIcon({ id, name }, focus = false) {
+  const div = document.createElement("div");
+  div.className = "image-div user-folder";
+  div.dataset.folderId = id;
+
+  const img = document.createElement("img");
+  img.src = "open-folder.png"; img.alt = "folder";
+
+  const label = document.createElement("p");
+  label.className = "folder-name";
+  label.contentEditable = "true";
+  label.spellcheck = false;
+  label.textContent = name;
+
+  label.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); label.blur(); } });
+  label.addEventListener("blur", () => {
+    const newName = (label.textContent || "").trim() || "New Folder";
+    const list = getFolders();
+    const idx = list.findIndex((x) => x.id === id);
+    if (idx >= 0) { list[idx].name = newName; setFolders(list); }
+    const inst = folderWindows.get(id);
+    if (inst) inst.setTitle("Folder - " + newName);
+  });
+
+  div.addEventListener("dblclick", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    openFolderWindow(id);
+  });
+
+  div.append(img, label);
+  iconsContainer.appendChild(div);
+
+  if (focus) {
+    setTimeout(() => {
+      label.focus();
+      const sel = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }, 0);
+  }
+  return div;
+}
+
+function createNewFolder() {
+  const id = "fld_" + Math.random().toString(36).slice(2, 8);
+  const name = "New Folder";
+  const list = getFolders();
+  list.push({ id, name });
+  setFolders(list);
+  createFolderIcon({ id, name }, true);
+}
+
+function deleteUserFolder(folderEl) {
+  const id = folderEl?.dataset?.folderId;
+  if (!id) return;
+  // remove icon
+  folderEl.remove();
+  // close any open window
+  const inst = folderWindows.get(id);
+  if (inst) { inst.close(); folderWindows.delete(id); }
+  // delete folder files + their content
+  const files = getFolderFiles(id);
+  files.forEach((f) => deleteFolderFileContent(id, f.id));
+  localStorage.removeItem(folderFilesKey(id));
+  // remove folder record
+  setFolders(getFolders().filter((f) => f.id !== id));
+  // recycle bin visual
+  document.getElementById("2").src = "icons8-recycle-bin-50.png";
+  refreshTaskbarFolderState();
+}
+
+function buildFoldersFromStorage() {
+  getFolders().forEach((f) => createFolderIcon(f));
+}
+
+// Context menu actions
+document.getElementById("Createfolder").addEventListener("click", () => {
+  createNewFolder();
+  hideAllCtxMenus();
+});
+document.getElementById("FolderDelete").addEventListener("click", () => {
+  if (targetFolder) { deleteUserFolder(targetFolder); hideAllCtxMenus(); }
+});
 
 // =================================================================
 // ===== INDEPENDENT WINDOWS (CORE CLASS)
@@ -401,9 +374,9 @@ buildFilesFromStorage();
       cssClass,
       initialSize,
       onFirstOpen,
-      onOpen, // called every open
-      onFocus, // called when brought to front
-      onStateChange, // called after open/min/restore/close
+      onOpen,
+      onFocus,
+      onStateChange,
     }) {
       this.id = id;
       this.titleText = title;
@@ -426,7 +399,6 @@ buildFilesFromStorage();
       const el = document.createElement("div");
       el.className = `app-window ${this.cssClass}`;
       el.id = this.id;
-
       el.innerHTML = `
         <div class="titlebar">
           <span class="title">${this.titleText}</span>
@@ -456,18 +428,13 @@ buildFilesFromStorage();
       this.btnMax = el.querySelector(".btn.max");
       this.btnClose = el.querySelector(".btn.close");
 
-      // Taskbar icon behavior (toggle)
+      // Taskbar toggle
       this.taskbarIcon?.addEventListener("click", () => {
-        if (!this.isOpen) {
-          this.open();
-        } else if (this.el.style.display === "none") {
-          this.restore();
-        } else {
-          this.minimize();
-        }
+        if (!this.isOpen) this.open();
+        else if (this.el.style.display === "none") this.restore();
+        else this.minimize();
       });
 
-      // Bring to front on pointer down
       this.el.addEventListener("pointerdown", () => this.bringToFront());
     }
 
@@ -478,34 +445,16 @@ buildFilesFromStorage();
 
     _setInitialRect() {
       const parent = screenEl.getBoundingClientRect();
-      const width = Math.max(
-        MIN_W,
-        Math.floor(parent.width * (this.initialSize.wPct ?? 0.5))
-      );
-      const height = Math.max(
-        MIN_H,
-        Math.floor(parent.height * (this.initialSize.hPct ?? 0.5))
-      );
+      const width = Math.max(MIN_W, Math.floor(parent.width * (this.initialSize.wPct ?? 0.5)));
+      const height = Math.max(MIN_H, Math.floor(parent.height * (this.initialSize.hPct ?? 0.5)));
       const left = Math.floor((parent.width - width) / 2);
       const top = Math.floor((parent.height - height) / 2.5);
-      Object.assign(this.el.style, {
-        width: `${width}px`,
-        height: `${height}px`,
-        left: `${left}px`,
-        top: `${top}px`,
-      });
+      Object.assign(this.el.style, { width: `${width}px`, height: `${height}px`, left: `${left}px`, top: `${top}px` });
     }
 
     _initInteractions() {
-      // Buttons
-      this.btnClose.addEventListener("click", () => {
-        this.close();
-        this.onStateChange?.(this);
-      });
-      this.btnMin.addEventListener("click", () => {
-        this.minimize();
-        this.onStateChange?.(this);
-      });
+      this.btnClose.addEventListener("click", () => { this.close(); this.onStateChange?.(this); });
+      this.btnMin.addEventListener("click", () => { this.minimize(); this.onStateChange?.(this); });
       this.btnMax.addEventListener("click", () => this.toggleMaximize());
 
       // Dragging
@@ -514,7 +463,6 @@ buildFilesFromStorage();
         if (e.pointerType === "mouse" && e.button !== 0) return;
         if (e.target.closest(".mmc") || this.isMaximized) return;
         e.preventDefault();
-
         const rect = this.el.getBoundingClientRect();
         const parentRect = screenEl.getBoundingClientRect();
         this.drag = {
@@ -533,7 +481,6 @@ buildFilesFromStorage();
         const handle = e.target.closest(".resize-handle");
         if (!handle || this.isMaximized) return;
         e.preventDefault();
-
         const rect = this.el.getBoundingClientRect();
         const parentRect = screenEl.getBoundingClientRect();
         this.resize = {
@@ -558,19 +505,10 @@ buildFilesFromStorage();
           const dy = e.clientY - this.drag.startY;
           const parentRect = screenEl.getBoundingClientRect();
           const rect = this.el.getBoundingClientRect();
-
           let newLeft = this.drag.startLeft + dx;
           let newTop = this.drag.startTop + dy;
-
-          newLeft = Math.max(
-            -20,
-            Math.min(newLeft, parentRect.width - rect.width + 20)
-          );
-          newTop = Math.max(
-            0,
-            Math.min(newTop, parentRect.height - rect.height - 33)
-          );
-
+          newLeft = Math.max(-20, Math.min(newLeft, parentRect.width - rect.width + 20));
+          newTop = Math.max(0, Math.min(newTop, parentRect.height - rect.height - 33));
           this.el.style.left = `${newLeft}px`;
           this.el.style.top = `${newTop}px`;
         } else if (this.resize?.pointerId === e.pointerId) {
@@ -579,38 +517,20 @@ buildFilesFromStorage();
           let { left, top, width, height } = this.resize;
           const d = this.resize.dir;
           const parentRect = screenEl.getBoundingClientRect();
-
-          if (d.includes("e")) {
-            width = Math.max(
-              MIN_W,
-              Math.min(this.resize.width + dx, parentRect.width - left + 20)
-            );
-          }
-          if (d.includes("s")) {
-            height = Math.max(
-              MIN_H,
-              Math.min(this.resize.height + dy, parentRect.height - top - 33)
-            );
-          }
+          if (d.includes("e")) width = Math.max(MIN_W, Math.min(this.resize.width + dx, parentRect.width - left + 20));
+          if (d.includes("s")) height = Math.max(MIN_H, Math.min(this.resize.height + dy, parentRect.height - top - 33));
           if (d.includes("w")) {
             const maxLeftOffset = this.resize.width - MIN_W;
-            const boundedDx = Math.max(
-              -20 - this.resize.left,
-              Math.min(dx, maxLeftOffset)
-            );
+            const boundedDx = Math.max(-20 - this.resize.left, Math.min(dx, maxLeftOffset));
             left = this.resize.left + boundedDx;
             width = this.resize.width - boundedDx;
           }
           if (d.includes("n")) {
             const maxTopOffset = this.resize.height - MIN_H;
-            const boundedDy = Math.max(
-              -this.resize.top,
-              Math.min(dy, maxTopOffset)
-            );
+            const boundedDy = Math.max(-this.resize.top, Math.min(dy, maxTopOffset));
             top = this.resize.top + boundedDy;
             height = this.resize.height - boundedDy;
           }
-
           this.el.style.left = `${left}px`;
           this.el.style.top = `${top}px`;
           this.el.style.width = `${width}px`;
@@ -636,16 +556,10 @@ buildFilesFromStorage();
       if (firstOpen) {
         this._setInitialRect();
         this.content.innerHTML = this.html;
-        if (typeof this.onFirstOpen === "function") {
-          requestAnimationFrame(() => this.onFirstOpen(this));
-        }
+        if (typeof this.onFirstOpen === "function") requestAnimationFrame(() => this.onFirstOpen(this));
         this._everOpened = true;
       }
-      // Always run onOpen at every open (so File windows can reload saved content)
-      if (typeof this.onOpen === "function") {
-        this.onOpen(this, { firstOpen });
-      }
-
+      if (typeof this.onOpen === "function") this.onOpen(this, { firstOpen });
       this.isOpen = true;
       this.el.style.display = "block";
       if (this.taskbarIcon) {
@@ -656,44 +570,20 @@ buildFilesFromStorage();
       this.onStateChange?.(this);
     }
 
-    close() {
-      this.el.style.display = "none";
-      this.isOpen = false;
-      if (this.taskbarIcon) this.taskbarIcon.style.display = "none";
-    }
-
-    minimize() {
-      if (!this.isOpen) return;
-      this.el.style.display = "none";
-      if (this.taskbarIcon) this.taskbarIcon.classList.add("taskbar-min");
-    }
-
+    close() { this.el.style.display = "none"; this.isOpen = false; if (this.taskbarIcon) this.taskbarIcon.style.display = "none"; }
+    minimize() { if (!this.isOpen) return; this.el.style.display = "none"; if (this.taskbarIcon) this.taskbarIcon.classList.add("taskbar-min"); }
     restore() {
-      if (!this.isOpen) {
-        this.open();
-      } else if (this.el.style.display === "none") {
-        this.el.style.display = "block";
-        if (this.taskbarIcon) this.taskbarIcon.classList.remove("taskbar-min");
-        this.bringToFront();
-      } else {
-        this.bringToFront();
-      }
+      if (!this.isOpen) this.open();
+      else if (this.el.style.display === "none") { this.el.style.display = "block"; this.taskbarIcon?.classList.remove("taskbar-min"); this.bringToFront(); }
+      else this.bringToFront();
     }
 
     toggleMaximize() {
       if (!this.isMaximized) {
         const rect = this.el.getBoundingClientRect();
         const parentRect = screenEl.getBoundingClientRect();
-        this.prevState = {
-          top: rect.top - parentRect.top,
-          left: rect.left - parentRect.left,
-          width: rect.width,
-          height: rect.height,
-        };
-        this.el.style.top = "0px";
-        this.el.style.left = "0px";
-        this.el.style.width = "100%";
-        this.el.style.height = "calc(100% - 33px)";
+        this.prevState = { top: rect.top - parentRect.top, left: rect.left - parentRect.left, width: rect.width, height: rect.height };
+        this.el.style.top = "0px"; this.el.style.left = "0px"; this.el.style.width = "100%"; this.el.style.height = "calc(100% - 33px)";
         this.isMaximized = true;
       } else {
         if (this.prevState) {
@@ -707,7 +597,6 @@ buildFilesFromStorage();
     }
   }
 
-  // Expose
   window.IndependentWindow = IndependentWindow;
 })();
 
@@ -715,7 +604,6 @@ buildFilesFromStorage();
 // ===== THIS PC + BRAVE WINDOWS
 // =================================================================
 
-// This PC window
 const thisPcWin = new window.IndependentWindow({
   id: "win-thispc",
   title: "This PC",
@@ -728,21 +616,14 @@ const thisPcWin = new window.IndependentWindow({
   initialSize: { wPct: 0.5, hPct: 0.5 },
 });
 
-// Brave window
 function renderCSEInto(containerEl) {
   const tryRender = (attempts = 0) => {
     const api = window.google?.search?.cse?.element;
     const divId = containerEl.id;
-    if (api?.render) {
-      api.render({ div: divId, tag: "search" });
-    } else if (api?.go) {
-      containerEl.innerHTML = '<div class="gcse-search"></div>';
-      api.go();
-    } else if (attempts < 40) {
-      setTimeout(() => tryRender(attempts + 1), 100);
-    } else {
-      containerEl.textContent = "Search is loading...";
-    }
+    if (api?.render) api.render({ div: divId, tag: "search" });
+    else if (api?.go) { containerEl.innerHTML = '<div class="gcse-search"></div>'; api.go(); }
+    else if (attempts < 40) setTimeout(() => tryRender(attempts + 1), 100);
+    else containerEl.textContent = "Search is loading...";
   };
   tryRender();
 }
@@ -756,26 +637,17 @@ const braveWin = new window.IndependentWindow({
   initialSize: { wPct: 0.6, hPct: 0.7 },
   onFirstOpen: (inst) => {
     const slot = inst.content.querySelector("#brave-cse-slot");
-    const innerId = "cse-" + Math.random().toString(36).slice(2);
-    slot.id = innerId;
+    slot.id = "cse-" + Math.random().toString(36).slice(2);
     renderCSEInto(slot);
   },
 });
 
 // Desktop icon double-clicks
-thisPcIcon?.addEventListener("dblclick", (e) => {
-  e.preventDefault();
-  e.stopPropagation();
-  thisPcWin.open();
-});
-braveIcon?.addEventListener("dblclick", (e) => {
-  e.preventDefault();
-  e.stopPropagation();
-  braveWin.open();
-});
+thisPcIcon?.addEventListener("dblclick", (e) => { e.preventDefault(); e.stopPropagation(); thisPcWin.open(); });
+braveIcon?.addEventListener("dblclick", (e) => { e.preventDefault(); e.stopPropagation(); braveWin.open(); });
 
 // =================================================================
-// ===== FILE WINDOWS (MULTIPLE NOTEPADS)
+// ===== DESKTOP FILE WINDOWS (NOTEPAD)
 // =================================================================
 
 const fileWindows = new Map(); // id -> IndependentWindow
@@ -784,35 +656,26 @@ let lastActiveFileId = null;
 function refreshTaskbarFileState() {
   const anyOpen = Array.from(fileWindows.values()).some((w) => w.isOpen);
   taskbarIcons.file.style.display = anyOpen ? "block" : "none";
-
   if (lastActiveFileId) {
     const w = fileWindows.get(lastActiveFileId);
-    if (w && w.isOpen && w.el.style.display === "none") {
-      taskbarIcons.file.classList.add("taskbar-min");
-    } else {
-      taskbarIcons.file.classList.remove("taskbar-min");
-    }
+    if (w && w.isOpen && w.el.style.display === "none") taskbarIcons.file.classList.add("taskbar-min");
+    else taskbarIcons.file.classList.remove("taskbar-min");
   } else {
     taskbarIcons.file.classList.remove("taskbar-min");
   }
 }
-
 taskbarIcons.file.addEventListener("click", () => {
   let w = lastActiveFileId ? fileWindows.get(lastActiveFileId) : null;
   if (!w) {
     const first = fileWindows.values().next().value;
-    if (first) {
-      w = first;
-      lastActiveFileId = [...fileWindows.keys()][0];
-    }
+    if (first) { w = first; lastActiveFileId = [...fileWindows.keys()][0]; }
   }
   if (!w) return;
-  if (w.el.style.display === "none") w.restore();
-  else w.minimize();
+  if (w.el.style.display === "none") w.restore(); else w.minimize();
   refreshTaskbarFileState();
 });
 
-function buildFileEditorHTML(fileName) {
+function buildFileEditorHTML() {
   return `
     <div class="file-editor">
       <div class="file-toolbar">
@@ -835,48 +698,23 @@ function openFileWindow(fileId) {
       cssClass: "file",
       initialSize: { wPct: 0.55, hPct: 0.6 },
       onOpen: (inst) => {
-        // Rebuild editor on every open to ensure we load last-saved content
-        inst.content.innerHTML = buildFileEditorHTML(name);
+        inst.content.innerHTML = buildFileEditorHTML();
         const textarea = inst.content.querySelector(".file-textarea");
         const saveBtn = inst.content.querySelector(".btn.save");
         const statusEl = inst.content.querySelector(".status");
-
-        const setStatus = (msg) => {
-          statusEl.textContent = msg;
-          if (msg) {
-            setTimeout(() => {
-              if (statusEl.textContent === msg) statusEl.textContent = "";
-            }, 1500);
-          }
-        };
-
-        // Load saved content
+        const setStatus = (msg) => { statusEl.textContent = msg; if (msg) setTimeout(() => { if (statusEl.textContent === msg) statusEl.textContent = ""; }, 1500); };
         textarea.value = loadFileContent(fileId);
-
-        // Save handlers
-        const doSave = () => {
-          saveFileContent(fileId, textarea.value);
-          setStatus("Saved");
-        };
+        const doSave = () => { saveFileContent(fileId, textarea.value); setStatus("Saved"); };
         saveBtn.addEventListener("click", doSave);
         textarea.addEventListener("keydown", (e) => {
-          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-            e.preventDefault();
-            doSave();
-          }
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); doSave(); }
         });
       },
-      onFocus: () => {
-        lastActiveFileId = fileId;
-        refreshTaskbarFileState();
-      },
-      onStateChange: () => {
-        refreshTaskbarFileState();
-      },
+      onFocus: () => { lastActiveFileId = fileId; refreshTaskbarFileState(); },
+      onStateChange: () => { refreshTaskbarFileState(); },
     });
     fileWindows.set(fileId, win);
   } else {
-    // Update title if name changed
     win.setTitle(name + " - Notepad");
   }
   win.open();
@@ -884,13 +722,255 @@ function openFileWindow(fileId) {
   refreshTaskbarFileState();
 }
 
-// Built-in default File icon opens its own file
+// Built-in default File icon
 defaultFileIcon?.addEventListener("dblclick", (e) => {
-  e.preventDefault();
-  e.stopPropagation();
+  e.preventDefault(); e.stopPropagation();
   openFileWindow(DEFAULT_FILE_ID);
 });
 
 // =================================================================
-// Done
+// ===== FOLDER WINDOWS (ICON GRID + INTERNAL EDITOR)
 // =================================================================
+
+const folderWindows = new Map(); // folderId -> IndependentWindow
+let lastActiveFolderId = null;
+
+function refreshTaskbarFolderState() {
+  const anyOpen = Array.from(folderWindows.values()).some((w) => w.isOpen);
+  taskbarIcons.folder.style.display = anyOpen ? "block" : "none";
+  if (lastActiveFolderId) {
+    const w = folderWindows.get(lastActiveFolderId);
+    if (w && w.isOpen && w.el.style.display === "none") taskbarIcons.folder.classList.add("taskbar-min");
+    else taskbarIcons.folder.classList.remove("taskbar-min");
+  } else {
+    taskbarIcons.folder.classList.remove("taskbar-min");
+  }
+}
+taskbarIcons.folder.addEventListener("click", () => {
+  let w = lastActiveFolderId ? folderWindows.get(lastActiveFolderId) : null;
+  if (!w) {
+    const first = folderWindows.values().next().value;
+    if (first) { w = first; lastActiveFolderId = [...folderWindows.keys()][0]; }
+  }
+  if (!w) return;
+  if (w.el.style.display === "none") w.restore(); else w.minimize();
+  refreshTaskbarFolderState();
+});
+
+function buildFolderHTML(folderName) {
+  return `
+    <div class="folder-ui">
+      <div class="folder-toolbar">
+        <span class="folder-title">${folderName}</span>
+        <button class="btn new-file">New File</button>
+      </div>
+      <div class="folder-content">
+        <div class="folder-grid"></div>
+        <div class="folder-editor" id="folder-editor">
+          <div class="editor-toolbar">
+            <button class="btn back">Back</button>
+            <button class="btn save">Save</button>
+            <button class="btn delete">Delete</button>
+            <input class="file-rename" placeholder="File name" />
+            <span class="status" aria-live="polite"></span>
+          </div>
+          <textarea class="file-textarea" placeholder="Start typing..."></textarea>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function openFolderWindow(folderId) {
+  const folderName = getFolderName(folderId);
+  let win = folderWindows.get(folderId);
+  if (!win) {
+    win = new window.IndependentWindow({
+      id: "win-folder-" + folderId,
+      title: "Folder - " + folderName,
+      taskbarIcon: taskbarIcons.folder,
+      cssClass: "folder",
+      initialSize: { wPct: 0.6, hPct: 0.65 },
+      onOpen: (inst) => {
+        inst.content.innerHTML = buildFolderHTML(folderName);
+
+        const grid = inst.content.querySelector(".folder-grid");
+        const editor = inst.content.querySelector(".folder-editor");
+        const btnNew = inst.content.querySelector(".btn.new-file");
+        const btnBack = inst.content.querySelector(".btn.back");
+        const btnSave = inst.content.querySelector(".btn.save");
+        const btnDelete = inst.content.querySelector(".btn.delete");
+        const inputRename = inst.content.querySelector(".file-rename");
+        const textarea = inst.content.querySelector(".file-textarea");
+        const statusEl = inst.content.querySelector(".status");
+
+        let currentFileId = null;
+
+        const setStatus = (msg) => {
+          statusEl.textContent = msg;
+          if (msg) setTimeout(() => { if (statusEl.textContent === msg) statusEl.textContent = ""; }, 1500);
+        };
+
+        function renderGrid({ focusId = null } = {}) {
+          const files = getFolderFiles(folderId);
+          grid.innerHTML = "";
+          files.forEach((f) => {
+            const card = document.createElement("div");
+            card.className = "folder-file-icon";
+            card.dataset.id = f.id;
+
+            const img = document.createElement("img");
+            img.src = "word.png"; img.alt = "file";
+
+            const nameEl = document.createElement("div");
+            nameEl.className = "name";
+            nameEl.contentEditable = "true";
+            nameEl.spellcheck = false;
+            nameEl.textContent = f.name;
+
+            // Enter to confirm rename
+            nameEl.addEventListener("keydown", (e) => {
+              if (e.key === "Enter") { e.preventDefault(); nameEl.blur(); }
+            });
+            nameEl.addEventListener("blur", () => {
+              const newName = (nameEl.textContent || "").trim() || "New File";
+              const filesList = getFolderFiles(folderId);
+              const idx = filesList.findIndex((x) => x.id === f.id);
+              if (idx >= 0) {
+                filesList[idx].name = newName;
+                setFolderFiles(folderId, filesList);
+              }
+              // if currently open in editor, also update rename input + title if needed
+              if (currentFileId === f.id) {
+                inputRename.value = newName;
+              }
+            });
+
+            // Open editor on double-click
+            card.addEventListener("dblclick", (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              openEditor(f.id);
+            });
+
+            card.append(img, nameEl);
+            grid.appendChild(card);
+
+            if (focusId && focusId === f.id) {
+              setTimeout(() => nameEl.focus(), 0);
+            }
+          });
+        }
+
+        function openEditor(fileId) {
+          currentFileId = fileId;
+          const files = getFolderFiles(folderId);
+          const f = files.find((x) => x.id === fileId);
+          if (!f) return;
+
+          // Populate editor
+          inputRename.value = f.name;
+          textarea.value = loadFolderFileContent(folderId, fileId);
+
+          // Show editor, hide grid
+          editor.classList.add("show");
+          grid.classList.add("hidden");
+
+          textarea.focus();
+        }
+
+        function backToGrid() {
+          currentFileId = null;
+          editor.classList.remove("show");
+          grid.classList.remove("hidden");
+        }
+
+        function createNewFolderFile() {
+          const id = "ff_" + Math.random().toString(36).slice(2, 10);
+          const files = getFolderFiles(folderId);
+          files.push({ id, name: "New File" });
+          setFolderFiles(folderId, files);
+          renderGrid({ focusId: id });
+        }
+
+        function saveCurrentFile() {
+          if (!currentFileId) return;
+          const files = getFolderFiles(folderId);
+          const idx = files.findIndex((x) => x.id === currentFileId);
+          if (idx >= 0) {
+            // update name
+            const newName = inputRename.value.trim() || "New File";
+            files[idx].name = newName;
+            setFolderFiles(folderId, files);
+            // save content
+            saveFolderFileContent(folderId, currentFileId, textarea.value);
+            // re-render grid to reflect name changes
+            renderGrid();
+            setStatus("Saved");
+          }
+        }
+
+        function deleteCurrentFile() {
+          if (!currentFileId) return;
+          const files = getFolderFiles(folderId).filter((x) => x.id !== currentFileId);
+          setFolderFiles(folderId, files);
+          deleteFolderFileContent(folderId, currentFileId);
+          currentFileId = null;
+          renderGrid();
+          backToGrid();
+          setStatus("Deleted");
+        }
+
+        // Events
+        btnNew.addEventListener("click", createNewFolderFile);
+        btnBack.addEventListener("click", backToGrid);
+        btnSave.addEventListener("click", saveCurrentFile);
+        btnDelete.addEventListener("click", deleteCurrentFile);
+
+        // Save shortcut inside editor
+        inst.content.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+            if (editor.classList.contains("show")) {
+              e.preventDefault();
+              saveCurrentFile();
+            }
+          }
+        });
+
+        // Initial render
+        renderGrid();
+        backToGrid(); // start with grid
+      },
+      onFocus: () => { lastActiveFolderId = folderId; refreshTaskbarFolderState(); },
+      onStateChange: () => { refreshTaskbarFolderState(); },
+    });
+    folderWindows.set(folderId, win);
+  } else {
+    win.setTitle("Folder - " + folderName);
+  }
+  win.open();
+  lastActiveFolderId = folderId;
+  refreshTaskbarFolderState();
+}
+
+// Built-in default Folder icon
+defaultFolderIcon?.addEventListener("dblclick", (e) => {
+  e.preventDefault(); e.stopPropagation();
+  openFolderWindow(DEFAULT_FOLDER_ID);
+});
+
+// =================================================================
+// ===== BUILD DESKTOP FROM STORAGE + CONTEXT MENU HOOKS
+// =================================================================
+
+document.getElementById("CreateFile").addEventListener("click", () => {
+  createNewFile();
+  hideAllCtxMenus();
+});
+document.getElementById("FileDelete").addEventListener("click", () => {
+  if (targetFile) { deleteUserFile(targetFile); hideAllCtxMenus(); }
+});
+
+// Build from storage
+buildFoldersFromStorage();
+buildFilesFromStorage();

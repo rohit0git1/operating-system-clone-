@@ -21,7 +21,7 @@ body {
   overflow: hidden;
 }
 
-/* Brightness overlay on top of everything */
+/* Brightness overlay */
 #brightnessOverlay {
   position: absolute;
   top: 0;
@@ -29,7 +29,7 @@ body {
   width: 100%;
   height: 100%;
   background: black;
-  opacity: 0; /* Full brightness by default */
+  opacity: 0;
   pointer-events: none;
   z-index: 9999;
   transition: opacity 0.2s ease;
@@ -107,6 +107,14 @@ section {
 #widget.show #middle {
   display: flex;
   justify-content: space-around;
+  flex-direction: row;
+  width: 100%;
+  height: 40px;
+
+  img{
+    width: 32px;
+    height: 32px;
+  }
 }
 #widget.show #middle img.active {
   filter: brightness(1.3);
@@ -130,14 +138,6 @@ section {
 }
 #widget.show .slider-group input[type="range"] {
   flex: 1;
-}
-#widget.show img {
-  height: 30px;
-  width: 30px;
-}
-#widget.show #up {
-  height: 10px;
-  width: 10px;
 }
 #widget.hidden {
   display: none;
@@ -170,10 +170,10 @@ section {
 #menu-icons .image-div-menu {
   width: 50%;
   height: 30px;
-}
-#menu-icons .image-div-menu .image-div-menu {
-  height: 25px;
-  width: 25px;
+  img{
+    height: 25px;
+    width: 25px;
+  }
 }
 #up {
   position: fixed;
@@ -293,6 +293,7 @@ section {
   min-height: 0;
   overflow: auto;
   padding: 10px;
+  height: 95%;
 }
 
 /* Resize handles */
@@ -302,62 +303,14 @@ section {
   touch-action: none;
   background: rgba(0, 0, 0, 0.001);
 }
-.app-window .resize-handle.n {
-  top: -4px;
-  left: 8px;
-  right: 8px;
-  height: 8px;
-  cursor: ns-resize;
-}
-.app-window .resize-handle.s {
-  bottom: -4px;
-  left: 8px;
-  right: 8px;
-  height: 8px;
-  cursor: ns-resize;
-}
-.app-window .resize-handle.e {
-  right: -4px;
-  top: 8px;
-  bottom: 8px;
-  width: 8px;
-  cursor: ew-resize;
-}
-.app-window .resize-handle.w {
-  left: -4px;
-  top: 8px;
-  bottom: 8px;
-  width: 8px;
-  cursor: ew-resize;
-}
-.app-window .resize-handle.ne {
-  right: -6px;
-  top: -6px;
-  width: 12px;
-  height: 12px;
-  cursor: nesw-resize;
-}
-.app-window .resize-handle.nw {
-  left: -6px;
-  top: -6px;
-  width: 12px;
-  height: 12px;
-  cursor: nwse-resize;
-}
-.app-window .resize-handle.se {
-  right: -6px;
-  bottom: -6px;
-  width: 12px;
-  height: 12px;
-  cursor: nwse-resize;
-}
-.app-window .resize-handle.sw {
-  left: -6px;
-  bottom: -6px;
-  width: 12px;
-  height: 12px;
-  cursor: nesw-resize;
-}
+.app-window .resize-handle.n { top: -4px; left: 8px; right: 8px; height: 8px; cursor: ns-resize; }
+.app-window .resize-handle.s { bottom: -4px; left: 8px; right: 8px; height: 8px; cursor: ns-resize; }
+.app-window .resize-handle.e { right: -4px; top: 8px; bottom: 8px; width: 8px; cursor: ew-resize; }
+.app-window .resize-handle.w { left: -4px; top: 8px; bottom: 8px; width: 8px; cursor: ew-resize; }
+.app-window .resize-handle.ne { right: -6px; top: -6px; width: 12px; height: 12px; cursor: nesw-resize; }
+.app-window .resize-handle.nw { left: -6px; top: -6px; width: 12px; height: 12px; cursor: nwse-resize; }
+.app-window .resize-handle.se { right: -6px; bottom: -6px; width: 12px; height: 12px; cursor: nwse-resize; }
+.app-window .resize-handle.sw { left: -6px; bottom: -6px; width: 12px; height: 12px; cursor: nesw-resize; }
 
 /* Theming */
 .app-window.thispc .content {
@@ -371,13 +324,10 @@ section {
   color: #000;
   overflow: visible; /* Allow dropdown */
 }
-.app-window.file .content {
-  background: #fafafa;
-  color: #111;
-  height: 90%;
-}
+.app-window.file .content { background: #fafafa; color: #111; }
+.app-window.folder .content { background: #f9fafb; color: #111; }
 
-/* Notepad UI */
+/* Notepad UI (desktop File windows) */
 .file-editor {
   height: 100%;
   display: flex;
@@ -396,9 +346,7 @@ section {
   background: #fff;
   cursor: pointer;
 }
-.file-toolbar .btn:hover {
-  background: #f3f4f6;
-}
+.file-toolbar .btn:hover { background: #f3f4f6; }
 .file-toolbar .status {
   margin-left: auto;
   font-size: 12px;
@@ -415,34 +363,144 @@ section {
   box-sizing: border-box;
   outline: none;
 }
-.file-textarea:focus {
-  border-color: #d4e1f1;
-  box-shadow: 0 0 0 3px rgba(196, 210, 227, 0.25);
+
+/* Folder window UI (icon grid + editor view) */
+.folder-ui {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
+.folder-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.folder-toolbar .folder-title {
+  font-weight: 600;
+  margin-right: auto;
+}
+.folder-toolbar .btn {
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  cursor: pointer;
+}
+.folder-toolbar .btn:hover { background: #f3f4f6; }
+
+.folder-content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: hidden;
+}
+
+/* Icon grid inside folder */
+.folder-grid {
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 10px;
+  padding: 6px;
+}
+.folder-file-icon {
+  width: 100px;
+  height: 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: default;
+}
+.folder-file-icon:hover {
+  background: rgba(0,0,0,0.06);
+}
+.folder-file-icon img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+}
+.folder-file-icon .name {
+  margin-top: 4px;
+  text-align: center;
+  font-size: 13px;
+  outline: none;
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+.folder-file-icon .name:focus {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+}
+
+/* Editor view inside folder */
+.folder-editor {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  background: #f9fafb;
+}
+.folder-editor.show { display: flex; }
+
+.folder-editor .editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.folder-editor .editor-toolbar .btn {
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  cursor: pointer;
+}
+.folder-editor .editor-toolbar .btn:hover { background: #f3f4f6; }
+.folder-editor .editor-toolbar .status {
+  margin-left: auto;
+  font-size: 12px;
+  color: #4b5563;
+}
+.folder-editor .file-rename {
+  flex: 0 0 auto;
+  min-width: 140px;
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  outline: none;
+}
+.folder-editor .file-rename:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96,165,250,.25);
+}
+.folder-editor .file-textarea {
+  flex: 1;
+  width: 100%;
+  resize: none;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  padding: 10px;
+  font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  box-sizing: border-box;
+  outline: none;
+}
+
+/* Utility */
+.hidden { display: none !important; }
 
 /* Taskbar minimized indicator */
-.taskbar-min {
-  border-bottom: 3px solid rgb(97, 96, 96) !important;
-}
+.taskbar-min { border-bottom: 3px solid rgb(97, 96, 96) !important; }
 
-/* Google Custom Search Engine tweaks */
-.gsc-control-cse {
-  background-color: transparent !important;
-  border: none !important;
-  padding: 0 !important;
-}
-.gsc-search-box {
-  margin-bottom: 0 !important;
-}
-.gsc-search-box-tools .gsc-search-box .gsc-input {
-  padding-right: 12px !important;
-}
-.gsc-results-wrapper-nooverlay {
-  position: relative !important;
-  width: 100% !important;
-  max-height: 400px !important;
-  overflow-y: auto !important;
-}
+/* Google CSE tweaks */
+.gsc-control-cse { background-color: transparent !important; border: none !important; padding: 0 !important; }
+.gsc-search-box { margin-bottom: 0 !important; }
+.gsc-search-box-tools .gsc-search-box .gsc-input { padding-right: 12px !important; }
+.gsc-results-wrapper-nooverlay { position: relative !important; width: 100% !important; max-height: 400px !important; overflow-y: auto !important; }
 .gsc-completion-container {
   position: absolute !important;
   top: 100% !important;
@@ -452,8 +510,6 @@ section {
   background: white !important;
   border: 1px solid #ddd !important;
   border-top: none !important;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,.1) !important;
 }
-.gsc-completion-container .gsc-completion-selected {
-  background-color: #f0f0f0 !important;
-}
+.gsc-completion-container .gsc-completion-selected { background-color: #f0f0f0 !important; };
