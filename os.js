@@ -11,6 +11,7 @@ const thisPcIcon = document.getElementById("1");
 const braveIcon = document.getElementById("3");
 const defaultFolderIcon = document.getElementById("4"); // built-in Folder
 const defaultFileIcon = document.getElementById("5");   // built-in File
+const VisualStudio = document.getElementById("6");
 
 // Taskbar Icons
 const taskbarIcons = {
@@ -18,6 +19,7 @@ const taskbarIcons = {
   brave: document.getElementById("brave"),
   folder: document.getElementById("folder"),
   file: document.getElementById("file"),
+  vscode: document.getElementById("vscode"),
 };
 
 // =================================================================
@@ -616,6 +618,18 @@ const thisPcWin = new window.IndependentWindow({
   initialSize: { wPct: 0.5, hPct: 0.5 },
 });
 
+const VisualStudioCode = new window.IndependentWindow({
+  id: "win-vscode",
+  title: "Visual Studio ",
+  html: `
+    <div 
+    </div>
+  `,
+  taskbarIcon: taskbarIcons.vscode,
+  cssClass: "VisualStudio",
+  initialSize: { wPct: 0.5, hPct: 0.5 },
+});
+
 function renderCSEInto(containerEl) {
   const tryRender = (attempts = 0) => {
     const api = window.google?.search?.cse?.element;
@@ -644,6 +658,7 @@ const braveWin = new window.IndependentWindow({
 
 // Desktop icon double-clicks
 thisPcIcon?.addEventListener("dblclick", (e) => { e.preventDefault(); e.stopPropagation(); thisPcWin.open(); });
+VisualStudio?.addEventListener("dblclick", (e) => { e.preventDefault(); e.stopPropagation(); VisualStudioCode.open(); });
 braveIcon?.addEventListener("dblclick", (e) => { e.preventDefault(); e.stopPropagation(); braveWin.open(); });
 
 // =================================================================

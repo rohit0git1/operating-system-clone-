@@ -416,6 +416,12 @@ section {
   overflow: visible; /* Allow dropdown */
 }
 
+.VisualStudio {
+  background-image: url("Screenshot 2025-08-24 174751.png");
+  background-size: cover;
+  background-position: top;
+}
+
 .app-window.file .content {
   background: #fafafa;
   color: #111;
@@ -671,7 +677,7 @@ section {
 .power-overlay {
   position: fixed;
   inset: 0;
-  background: radial-gradient(ellipse at center, #0b1220 0%, #05070c 100%);
+  background: black;
   display: none;
   place-items: center;
   z-index: 10000; /* above everything */
