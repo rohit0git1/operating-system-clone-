@@ -1,42 +1,42 @@
-# 🖥️ OS with Vanilla JS
+# OS with Vanilla JS
 
-A browser-based **desktop operating system simulation** built entirely with vanilla JavaScript, HTML, and SCSS — no frameworks, no dependencies.
+A browser-based desktop operating system simulation built entirely with vanilla JavaScript, HTML, and SCSS — no frameworks, no dependencies.
 
 ![Screenshot](Screenshot%202025-08-24%20174751.png)
 
 ---
 
-## ✨ Features
+## Features
 
 | Feature | Description |
 |---|---|
-| 🗂️ **Desktop Icons** | This PC, Recycle Bin, Brave, Folder, File, VS Code icons on the desktop |
-| 📁 **Folder Management** | Create, rename, open, and delete folders with per-folder file storage |
-| 📝 **Notepad / File Editor** | Create, rename, edit, and delete text files with a built-in Notepad window |
-| 🗑️ **Recycle Bin** | Deleted files update the recycle bin icon state |
-| 🪟 **Window Manager** | Draggable, resizable, minimizable, and maximizable app windows |
-| 🔍 **Google Search** | Integrated Google Custom Search inside a dedicated browser window |
-| 🖼️ **Wallpaper Changer** | Cycle through multiple wallpapers via the right-click desktop menu |
-| ☀️ **Brightness Control** | Overlay-based brightness slider in the widget panel |
-| 🔊 **Volume Slider** | Visual volume control in the widget panel |
-| 📶 **Toggle Widgets** | Wi-Fi, Bluetooth, and Hotspot toggle buttons with persistent state |
-| 🕐 **Live Clock & Date** | Real-time clock (HH:MM:SS) and full date displayed in the taskbar |
-| 💾 **Persistence** | All files, folders, wallpaper, brightness, and toggle states are saved in `localStorage` |
-| 🖱️ **Context Menus** | Right-click menu on the desktop and on user-created icons |
-| 🌙 **Dark Wallpaper Support** | Includes Windows 11-style light and dark wallpaper options |
+| **Desktop Icons** | This PC, Recycle Bin, Brave, Folder, File, VS Code icons on the desktop |
+| **Folder Management** | Create, rename, open, and delete folders with per-folder file storage |
+| **Notepad / File Editor** | Create, rename, edit, and delete text files with a built-in Notepad window |
+| **Recycle Bin** | Deleted files update the recycle bin icon state |
+| **Window Manager** | Draggable, resizable, minimizable, and maximizable app windows |
+| **Google Search** | Integrated Google Custom Search inside a dedicated browser window |
+| **Wallpaper Changer** | Cycle through multiple wallpapers via the right-click desktop menu |
+| **Brightness Control** | Overlay-based brightness slider in the widget panel |
+| **Volume Slider** | Visual volume control in the widget panel |
+| **Toggle Widgets** | Wi-Fi, Bluetooth, and Hotspot toggle buttons with persistent state |
+| **Live Clock & Date** | Real-time clock (HH:MM:SS) and full date displayed in the taskbar |
+| **Persistence** | All files, folders, wallpaper, brightness, and toggle states are saved in localStorage |
+| **Context Menus** | Right-click menu on the desktop and on user-created icons |
+| **Dark Wallpaper Support** | Includes Windows 11-style light and dark wallpaper options |
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
-- **HTML5** — semantic markup and dynamic DOM structure
-- **CSS3 / SCSS** — custom styling, animations, and responsive layout
-- **Vanilla JavaScript (ES6+)** — all logic with zero dependencies
-- **localStorage API** — client-side data persistence
+- **HTML5** — Semantic markup and dynamic DOM structure
+- **CSS3 / SCSS** — Custom styling, animations, and responsive layout
+- **Vanilla JavaScript (ES6+)** — All logic with zero dependencies
+- **localStorage API** — Client-side data persistence
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 No build step or package manager is required.
 
@@ -56,82 +56,82 @@ No build step or package manager is required.
 2. **Open `index.html` in your browser**
 
    ```bash
-   # Option 1 – just open the file directly
+   # Option 1 – open the file directly
    open index.html
 
    # Option 2 – use a local dev server (e.g. VS Code Live Server extension)
    # Right-click index.html → "Open with Live Server"
    ```
 
-That's it — no `npm install`, no build, no server required.
+No `npm install`, build step, or server required.
 
 ---
 
-## 🎮 How to Use
+## Usage
 
-Once you open `index.html` in a browser you are dropped straight into a simulated desktop. Here is everything you can do:
+Once `index.html` is opened in a browser, a simulated desktop environment loads. The following interactions are supported:
 
-### 🖱️ Desktop
+### Desktop
 
 | Action | How |
 |---|---|
-| Open an app | **Double-click** any desktop icon |
-| Open the desktop context menu | **Right-click** on an empty area of the desktop |
+| Open an app | Double-click any desktop icon |
+| Open the desktop context menu | Right-click on an empty area of the desktop |
 | Create a new folder | Right-click → **Create Folder** |
 | Create a new text file | Right-click → **Create File** |
 | Change the wallpaper | Right-click → **Change Wallpaper** (cycles through 5 backgrounds) |
 | Refresh the desktop | Right-click → **Refresh** |
 
-### 🪟 Windows
+### Windows
 
 | Action | How |
 |---|---|
-| Move a window | **Drag** the title bar |
-| Resize a window | **Drag** any edge or corner handle |
+| Move a window | Drag the title bar |
+| Resize a window | Drag any edge or corner handle |
 | Minimize | Click the **−** button in the title bar |
 | Maximize / Restore | Click the **□** button in the title bar |
 | Close | Click the **✕** button in the title bar |
 | Re-open a minimized window | Click its icon in the **taskbar** |
 
-### 📁 Folders
+### Folders
 
 | Action | How |
 |---|---|
-| Open a folder | **Double-click** the folder icon |
-| Rename a folder | Click the folder name label and type a new name, then press **Enter** |
+| Open a folder | Double-click the folder icon |
+| Rename a folder | Click the folder name label, type a new name, then press **Enter** |
 | Create a file inside a folder | Open the folder window → click **New File** |
-| Delete a folder | **Right-click** the folder icon → **Delete** |
+| Delete a folder | Right-click the folder icon → **Delete** |
 
-### 📝 Files (Notepad)
+### Files (Notepad)
 
 | Action | How |
 |---|---|
-| Open a file | **Double-click** the file icon |
+| Open a file | Double-click the file icon |
 | Edit content | Click inside the Notepad window and type — content saves automatically |
-| Rename a file | Click the file name label on the desktop and type, then press **Enter** |
-| Delete a file | **Right-click** the file icon → **Delete** |
+| Rename a file | Click the file name label on the desktop, type, then press **Enter** |
+| Delete a file | Right-click the file icon → **Delete** |
 
-### 🔍 Brave Browser (Google Search)
+### Brave Browser (Google Search)
 
 Double-click the **Brave** icon (or click it in the taskbar) to open a built-in Google Search window.
 
-### 🎛️ Widget Panel
+### Widget Panel
 
 Click the **↑ arrow** in the taskbar to slide up the quick-settings panel:
 
-| Control | What it does |
+| Control | Description |
 |---|---|
 | Wi-Fi / Bluetooth / Hotspot icons | Toggle on/off (state is remembered across sessions) |
-| ☀️ Brightness slider | Dims or brightens the entire screen |
-| 🔊 Volume slider | Visual volume control |
+| Brightness slider | Dims or brightens the entire screen |
+| Volume slider | Visual volume control |
 
-### ⏰ Taskbar
+### Taskbar
 
-The right side of the taskbar always shows the **live clock** (HH : MM : SS) and the current **date**.
+The right side of the taskbar displays a **live clock** (HH:MM:SS) and the current **date**.
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 OS-with-vanila-JS/
@@ -145,7 +145,7 @@ OS-with-vanila-JS/
 
 ---
 
-## 🖥️ Demo
+## Demo
 
 ### Desktop & Taskbar
 ![Desktop](Screenshot%202025-08-23%20164713.png)
@@ -155,9 +155,9 @@ OS-with-vanila-JS/
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
-Contributions are welcome! To contribute:
+Contributions are welcome. To contribute:
 
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feature/your-feature`
@@ -165,16 +165,10 @@ Contributions are welcome! To contribute:
 4. Push to the branch: `git push origin feature/your-feature`
 5. Open a Pull Request
 
-Please keep changes focused and ensure the project still works in a plain browser without a build step.
+Please keep changes focused and ensure the project works in a plain browser without a build step.
 
 ---
 
-## 📄 License
+## License
 
 This project is open source and available under the [MIT License](LICENSE).
-
----
-
-<p align="center">
-  Made with ❤️ using pure HTML, CSS & JavaScript
-</p>
